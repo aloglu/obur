@@ -2,6 +2,24 @@
 
 Resumable status for obur. Update before each commit. Design: `docs/design.md`; working rules: `CLAUDE.md`.
 
+## To do when work resumes (owner, 2026-11-30; no work agreed yet)
+
+**"Type it" picks a food only on an exact spelling.** Owner's report: "1 Package Yayla Eksi Mix" suggests the right
+food ("Yayla Ekşi Miks", Package portion) but does not pick it; the person must tap it.
+
+- Cause found (2026-11-30): a match that needs a spelling fix ("Mix" → "Miks") or drops words is `loose`
+  (`catalog.searchFoodsLoose`), and `EntrySheet.svelte` then marks the card unsure and asks. On purpose: a guessed
+  food is confirmed. The portion is not the problem: Package/Paket/Pack/Packet find the Package portion either way.
+- Tested on a test database (one food, per-100 g and per-package): Package/Paket and Eksi/Ekşi are picked; only
+  Mix/Miks asks. The owner then tried variations on the real app: only mix/miks failed.
+- Agreed approach (owner, 2026-11-30): **investigate first**, then
+  1. treat "x" and "ks" as the same in search folding (mix/miks, extra/ekstra), so it is a real match; the search
+     keys of saved foods need a rebuild;
+  2. remember the person's choice: after they pick a food for a loose text, that text picks the food next time.
+     Per person, in the database, exports and backups (settings follow the account).
+- Rejected (owner): picking a loose match when it is the only food found. The risk of a wrong silent pick is real.
+- Not checked: speech input; outside sources.
+
 ## Sign-in warning flash, 2026-11-26 (owner report and go)
 
 The sign-in page's "This browser doesn't support passkeys." warning came in every server page (the server has no
