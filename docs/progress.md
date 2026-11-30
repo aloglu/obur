@@ -11,7 +11,13 @@ food ("Yayla Ekşi Miks", Package portion) but does not pick it; the person must
   (`catalog.searchFoodsLoose`), and `EntrySheet.svelte` then marks the card unsure and asks. On purpose: a guessed
   food is confirmed. The portion is not the problem: Package/Paket/Pack/Packet find the Package portion either way.
 - Tested on a test database (one food, per-100 g and per-package): Package/Paket and Eksi/Ekşi are picked; only
-  Mix/Miks asks. The owner then tried variations on the real app: only mix/miks failed.
+  Mix/Miks asks. The owner then tried variations on the real app: only mix/miks failed on that day.
+- **Mix/miks is not the only case.** The owner is sure the same failure happened before with other foods, but could
+  not repeat it on 2026-11-30. Do not close this item with the mix/miks fix alone. Other ways to a loose match or a
+  missed portion, all unchecked: extra words that are dropped ("after gym"), a brand in its own field, other
+  spelling or transliteration pairs, a portion name the parser does not know, two foods with close names, recent
+  foods that change the order, and speech input. Build fixtures from real failing sentences (ask the owner to note
+  each one when it happens) and test with a copy of a real food list, not one test food.
 - Agreed approach (owner, 2026-11-30): **investigate first**, then
   1. treat "x" and "ks" as the same in search folding (mix/miks, extra/ekstra), so it is a real match; the search
      keys of saved foods need a rebuild;
