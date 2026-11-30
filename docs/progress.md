@@ -4,27 +4,18 @@ Resumable status for obur. Update before each commit. Design: `docs/design.md`; 
 
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)
 
-**"Type it" picks a food only on an exact spelling.** Owner's report: "1 Package Yayla Eksi Mix" suggests the right
-food ("Yayla Ekşi Miks", Package portion) but does not pick it; the person must tap it.
+**"Type it" often suggests the right food but does not pick it**, unless the food's name is typed exactly as saved.
+The owner has seen this with several foods.
 
-- Cause found (2026-11-30): a match that needs a spelling fix ("Mix" → "Miks") or drops words is `loose`
-  (`catalog.searchFoodsLoose`), and `EntrySheet.svelte` then marks the card unsure and asks. On purpose: a guessed
-  food is confirmed. The portion is not the problem: Package/Paket/Pack/Packet find the Package portion either way.
-- Tested on a test database (one food, per-100 g and per-package): Package/Paket and Eksi/Ekşi are picked; only
-  Mix/Miks asks. The owner then tried variations on the real app: only mix/miks failed on that day.
-- **Mix/miks is not the only case.** The owner is sure the same failure happened before with other foods, but could
-  not repeat it on 2026-11-30. Do not close this item with the mix/miks fix alone. Other ways to a loose match or a
-  missed portion, all unchecked: extra words that are dropped ("after gym"), a brand in its own field, other
-  spelling or transliteration pairs, a portion name the parser does not know, two foods with close names, recent
-  foods that change the order, and speech input. Build fixtures from real failing sentences (ask the owner to note
-  each one when it happens) and test with a copy of a real food list, not one test food.
-- Agreed approach (owner, 2026-11-30): **investigate first**, then
-  1. treat "x" and "ks" as the same in search folding (mix/miks, extra/ekstra), so it is a real match; the search
-     keys of saved foods need a rebuild;
-  2. remember the person's choice: after they pick a food for a loose text, that text picks the food next time.
-     Per person, in the database, exports and backups (settings follow the account).
-- Rejected (owner): picking a loose match when it is the only food found. The risk of a wrong silent pick is real.
-- Not checked: speech input; outside sources.
+- One case found (2026-11-30): "1 Package Yayla Eksi Mix" for the food "Yayla Ekşi Miks" with a Package portion. A
+  match that needs a spelling fix ("Mix" → "Miks") is `loose` (`catalog.searchFoodsLoose`), and `EntrySheet.svelte`
+  then asks the person to pick. The portion word is not the problem.
+- Mix/miks is not the only case. Investigate before any change.
+- Agreed approach (owner, 2026-11-30), after the investigation:
+  1. treat "x" and "ks" as the same in search (mix/miks), so it is a real match;
+  2. remember the person's choice: after they pick a food for a text, that text picks the food next time. Per
+     person, in the database, exports and backups.
+- Rejected (owner): picking a loose match when it is the only food found. The risk of a wrong pick is real.
 
 ## Sign-in warning flash, 2026-11-26 (owner report and go)
 
