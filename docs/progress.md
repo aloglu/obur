@@ -4,14 +4,13 @@ Resumable status for obur. Update before each commit. Design: `docs/design.md`; 
 
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)
 
-**"Type it" often suggests the right food but does not pick it**, unless the food's name is typed exactly as saved.
-The owner has seen this with several foods.
+**Investigate: "Type it" suggests the right food but does not pick it.** The owner saw this with several foods. It is
+not yet verified.
 
-- One case found (2026-11-30): "1 Package Yayla Eksi Mix" for the food "Yayla Ekşi Miks" with a Package portion. A
-  match that needs a spelling fix ("Mix" → "Miks") is `loose` (`catalog.searchFoodsLoose`), and `EntrySheet.svelte`
-  then asks the person to pick. The portion word is not the problem.
-- Mix/miks is not the only case. Investigate before any change.
-- Agreed approach (owner, 2026-11-30), after the investigation:
+- Test so far (2026-11-30, test database, one food "Yayla Ekşi Miks" with a Package portion): Package/Paket and
+  Eksi/Ekşi variants were picked. Only "Mix" for "Miks" was not: a match that needs a spelling fix is `loose`
+  (`catalog.searchFoodsLoose`), and `EntrySheet.svelte` then asks the person to pick.
+- Investigate first. If the issue is verified, apply 1 and 2, or another solution that the findings support:
   1. treat "x" and "ks" as the same in search (mix/miks), so it is a real match;
   2. remember the person's choice: after they pick a food for a text, that text picks the food next time. Per
      person, in the database, exports and backups.
