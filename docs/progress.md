@@ -16,6 +16,22 @@ not yet verified.
      person, in the database, exports and backups.
 - Rejected (owner): picking a loose match when it is the only food found. The risk of a wrong pick is real.
 
+## Release 1.0.0-rc.12 (2026-12-13, owner's go)
+
+Everything since rc.11: the sign-in page's passkey warning no longer flashes (2026-11-26); the outside review's
+four steps (restore guide, "Who can see what" and SECURITY.md, Speak and Scan refuse a changed source, the
+deleted-accounts list asks for a new copy) and their audit; issue #1 (Continue after the recovery codes shows
+"Working…" and opens Today in one load); a field brought into view stops above the phone tab bar; the archive's
+result comes once its worker has stopped; steadier browser tests. `npm audit fix`: cross-spawn 7.1.2 and minimatch
+11.0.13 (both ESLint only; the cross-spawn one is Windows only); left: the 4 known drizzle-kit/esbuild moderates.
+Checks: check, lint, Vitest 1,301, full browser suite in Docker 371 passed, 0 failed; image build, smoke and
+upgrade tests from rc.11 and beta.19 (for migrations 0072 and 0073). The AI-agent guide needs no change (no
+commands, settings or log lines changed; restore steps are in `docs/restore.md`, which it points to). Release notes
+add: "Reload obur once after updating." The release workflow runs the image tests again. Not done here:
+real-phone checks; `~/Documents/obur-rc-test-checklist.md` is not on this server, so its "New in rc.12" part is
+left for the owner. To check by hand: Speak and Scan with one's own key; Server → Copy list and its More hint;
+the new Help item and its link; joining on a slow connection; no passkey warning flash on sign-in.
+
 ## Review follow-up, 2026-12-13 (owner's go, order chosen by Claude): all four steps done, unreleased
 
 Done: the owner turned on GitHub's private vulnerability reporting. Audit of the five commits (2026-12-13): no
