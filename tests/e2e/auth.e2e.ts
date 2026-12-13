@@ -208,7 +208,32 @@ test('an invited member joins with their own passkey', async ({ browser }) => {
 	await member.page.goto(link);
 	await member.page.getByLabel('Your name').fill('Mehmet Öztürk');
 	await member.page.getByRole('button', { name: 'Create passkey and join' }).click();
+	// A slow connection (issue #1): the app's first page answers late, and Continue says it is working meanwhile.
+	await member.context.route(
+		(url) => url.pathname === '/',
+		async (route) => {
+			await new Promise((done) => setTimeout(done, 1500));
+			await route.continue();
+		},
+		{ times: 1 }
+	);
+	// The page reports what Continue shows while the app's page is on its way (console messages outlive the page).
+	const shown: string[] = [];
+	member.page.on('console', (message) => {
+		if (message.text().startsWith('continue:')) shown.push(message.text());
+	});
+	await expect(member.page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+	await member.page.evaluate(() => {
+		const button = [...document.querySelectorAll('button')].find(
+			(b) => b.textContent?.trim() === 'Continue'
+		)!;
+		new MutationObserver(() =>
+			console.log(`continue:${button.textContent?.trim()}:${button.disabled}`)
+		).observe(button, { subtree: true, childList: true, characterData: true, attributes: true });
+	});
 	await saveCodes(member.page);
+	expect(shown).toContain('continue:Working…:true');
+	await expect(member.page.getByRole('status')).toContainText('Welcome to obur, Mehmet Öztürk');
 	await expectSignedIn(member.page, 'Mehmet Öztürk');
 	// Non-admins have no Members page.
 	await expect(member.page.getByRole('link', { name: 'Members' })).toHaveCount(0);

@@ -2,7 +2,6 @@
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { goto, invalidateAll } from '$app/navigation';
 	import { m } from '#lib/paraglide/messages.js';
 	import { ApiError } from '#lib/client/api.ts';
 	import {
@@ -53,13 +52,16 @@
 		}
 	}
 
-	async function finish() {
-		await invalidateAll();
-		await goto(resolve('/(app)'));
+	function finish() {
+		// One full load of Today, as after recovery: refreshing this page's data, then changing page, was two trips
+		// that showed nothing while they ran; on a slow or dropping connection Continue seemed to do nothing (issue
+		// #1). A full load shows the browser's progress, and the connection page if it fails. The toast is carried
+		// over the load.
 		showToast({
 			message: m.welcome_toast({ name: name.trim() }),
 			detail: m.welcome_toast_detail()
 		});
+		location.assign(resolve('/(app)'));
 	}
 </script>
 

@@ -10,6 +10,9 @@
 	let { codes, ondone }: { codes: string[]; ondone: () => void } = $props();
 	let saved = $state(false);
 	let copied = $state(false);
+	// Continue opens the app with a full page load, which may take a while on a slow connection: the button says so,
+	// and a second tap starts nothing (issue #1).
+	let leaving = $state(false);
 
 	async function copy() {
 		try {
@@ -54,4 +57,13 @@
 	<input type="checkbox" bind:checked={saved} />
 	{m.codes_saved()}
 </label>
-<Button wide disabled={!saved} onclick={ondone}>{m.common_continue()}</Button>
+<!-- Back from the next page (the browser's page cache) shows this page as it was: Continue works again. -->
+<svelte:window onpageshow={(e) => e.persisted && (leaving = false)} />
+<Button
+	wide
+	disabled={!saved || leaving}
+	onclick={() => {
+		leaving = true;
+		ondone();
+	}}>{leaving ? m.common_working() : m.common_continue()}</Button
+>

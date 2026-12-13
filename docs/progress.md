@@ -79,16 +79,17 @@ An outside review found four points; the owner agreed to these steps.
   layout marks the page once its script runs, and the tests wait for that mark after each load (a shared `test`
   in `tests/e2e/fixtures.ts`, about 40 files' imports). About 2 in 100 WebKit runs fail this way; the release
   workflow's one retry reports them as flaky.
-- Issue #1 (Login Flow: after joining, Continue under the recovery codes seemed to do nothing until Copy):
-  investigated, nothing changed yet. Continue depends only on the "I've saved these codes" box; Copy and Download
-  change nothing for it (`RecoveryCodes.svelte`), and the Chromium join test passes without Copy. The live server
-  logged no slow request or error that day, so any wait was on the phone. Likely, not proven: (a) Continue shows
-  nothing while `finish()` in `join/+page.svelte` reloads the data and opens the app, a new person's first visit,
-  while the service worker downloads about 900 files (5.8 MB); a tap seems to do nothing, and the app opens while
-  the person tries Copy; (b) `finish()` catches no error, so a failed try shows nothing; (c) on Android, Chrome's
-  download message after Download sits over the bottom of the screen, where Continue is. Proposed: Continue shows
-  "Working…" while it runs, one `goto('/', { invalidateAll: true })`, and a message with a retry on failure. Open
-  question for the owner: which phone and browser.
+- Issue #1 (Login Flow: after joining, Continue under the recovery codes seemed to do nothing until Copy). Owner:
+  most likely a laptop on a tethered phone connection (fast, but it drops now and then). Found: Continue depends
+  only on the "I've saved these codes" box (Copy and Download change nothing for it); the live server logged no
+  slow request or error that day. Continue then made two trips (the page's data again, then the app's page) and
+  showed nothing while they ran; on a hanging connection the service worker waits up to 10 s for each. So a tap
+  seemed to do nothing, and the app opened while the person tried Copy. Fixed (owner's go, 2026-12-13): join and
+  first-admin setup open Today with one full page load, as recovery already did (G16); the browser shows its
+  progress, and the service worker its connection page if it fails. Continue says "Working…" and takes no second
+  tap (again after Back). The welcome toast is carried over the load. Test: `auth.e2e.ts` join answers the app's
+  page 1.5 s late and checks Continue showed "Working…" (fails without the fix). Auth journey 7 of 7; check, lint.
+  Not checked: a real laptop on a dropping connection.
 
 ## Sign-in warning flash, 2026-11-26 (owner report and go)
 
