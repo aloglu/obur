@@ -5,7 +5,8 @@ control and you use it in the browser on your phone, where it installs as an app
 to use their own OpenAI or OpenRouter key for Speak and Scan. Other outside services are used only if you turn them on:
 an off-site copy of the encrypted backups, reminders and a daily check for new versions.
 
-Every guide goes step by step and says what you should see.
+Every guide goes step by step and says what you should see. Before you invite people, give them
+[Who can see what](../privacy.md): it explains what you, as the person who runs the server, can see.
 
 ## 1. Choose where obur runs
 

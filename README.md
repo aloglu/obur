@@ -9,6 +9,9 @@ outside services only for what you turn on: an off-site copy of the encrypted ba
 phone's push service, with a generic message), and a daily check for new versions (GitHub's public release list).
 Weights in kilograms or pounds, height in centimetres or feet and inches, and water in millilitres or US fluid ounces, chosen by each person.
 
+**Who can see what** (for everyone who uses a server): [`docs/privacy.md`](docs/privacy.md). Report a security
+problem privately: [`SECURITY.md`](SECURITY.md).
+
 **Install:** [`docs/install/`](docs/install/README.md). Installing with an AI assistant? Point it at
 [`docs/install/for-ai-agents.md`](docs/install/for-ai-agents.md).
 

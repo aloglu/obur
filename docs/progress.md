@@ -27,8 +27,13 @@ An outside review found four points; the owner agreed to these steps.
 2. Next: Speak and Scan send the source the sheet shows; the server refuses when the person's choice changed since
    (owner: refuse and ask to open again, not a new question in the sheet).
 3. Then: a warning on the Server page while an account was deleted after the admin last copied the list.
-4. Then: a "Who can see what" section in the docs only (owner: not in the app's interface; a help item may link to
-   it), and `SECURITY.md`.
+4. Done (docs): `docs/privacy.md` ("Who can see what": members, admins, the operator, what leaves the server, the
+   phone, deletion and backups), linked from both READMEs; `SECURITY.md` (GitHub private reports). Still open: the
+   Help item that links to it (owner: docs only, a help item may point there; needs en and tr messages). The Help
+   answer "Who can see my diary? Only you." says nothing about the operator; the new item should cover that.
+   GitHub's private vulnerability reporting is off for the repository: the owner turns it on (Settings → Security).
+- Blocked here (2026-12-13): this machine has Node 20 without npm, and no Docker access, so steps 2, 3 and the Help
+  item wait for a machine where `npm run check`, Vitest and the browser tests run.
 
 ## Sign-in warning flash, 2026-11-26 (owner report and go)
 
