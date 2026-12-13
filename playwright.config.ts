@@ -107,6 +107,9 @@ export default defineConfig({
 			// One WebKit at a time: several starve it of CPU (clicks wait seconds for a toast to go, navigations are cut
 			// off by a slow page's reload, tests pass their 30 s), as on the release runner (release.yml).
 			workers: 1,
+			// Emulated phone WebKit draws slowly: long journeys spend seconds waiting for controls to settle or for a
+			// toast over the page's last control to go. A stuck test still fails.
+			timeout: 60_000,
 			use: { ...devices['iPhone 13'] }
 		},
 		{

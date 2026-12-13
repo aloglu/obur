@@ -70,9 +70,25 @@ An outside review found four points; the owner agreed to these steps.
   it for a moment; the next task could also start a second worker beside it. Now the result or error is given once
   the worker has stopped. A probe of the same check: 4 of 150 kept before, 0 of 300 after; the test 10 of 10.
   Vitest 1,301 passed.
-- Not changed, for the owner: no page sets `scroll-padding`, so on phones a field brought into view by focus can
-  stop under the floating tab bar (WCAG 2.4.11). A `scroll-padding-bottom` the tab bar's size would fix it; it did
-  not change the tests, so it is left as a suggestion.
+- Done (owner: "whatever your recommendation is"): on phones the page keeps a `scroll-padding-bottom` the tab bar's
+  size (`layout.css`), so a field brought into view by focus stops above the floating tab bar (WCAG 2.4.11).
+- Phone WebKit, more (2026-12-13): the project's test limit is 60 s (long journeys wait seconds for a toast over
+  Today's last control, "Day complete"); `goals.e2e.ts:167` no longer opens two pages before setup. The five files
+  3 times each: 110 passed, 2 failed. Both were a tap before the page's script ran (`page.goto` waits for `load`,
+  which comes before SvelteKit starts): the button took focus but did nothing. **Proposed, not done:** the app
+  layout marks the page once its script runs, and the tests wait for that mark after each load (a shared `test`
+  in `tests/e2e/fixtures.ts`, about 40 files' imports). About 2 in 100 WebKit runs fail this way; the release
+  workflow's one retry reports them as flaky.
+- Issue #1 (Login Flow: after joining, Continue under the recovery codes seemed to do nothing until Copy):
+  investigated, nothing changed yet. Continue depends only on the "I've saved these codes" box; Copy and Download
+  change nothing for it (`RecoveryCodes.svelte`), and the Chromium join test passes without Copy. The live server
+  logged no slow request or error that day, so any wait was on the phone. Likely, not proven: (a) Continue shows
+  nothing while `finish()` in `join/+page.svelte` reloads the data and opens the app, a new person's first visit,
+  while the service worker downloads about 900 files (5.8 MB); a tap seems to do nothing, and the app opens while
+  the person tries Copy; (b) `finish()` catches no error, so a failed try shows nothing; (c) on Android, Chrome's
+  download message after Download sits over the bottom of the screen, where Continue is. Proposed: Continue shows
+  "Working…" while it runs, one `goto('/', { invalidateAll: true })`, and a message with a retry on failure. Open
+  question for the owner: which phone and browser.
 
 ## Sign-in warning flash, 2026-11-26 (owner report and go)
 

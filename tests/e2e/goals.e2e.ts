@@ -168,9 +168,9 @@ test('day totals replace each other, and the budget settings apply from today', 
 	page
 }) => {
 	await signedInAs(page, 'Saat');
-	await page.goto('/');
+	// Setup opens Today when it is saved. (Opening pages one after another here once cut off a page still loading its
+	// code: WebKit's failed import made SvelteKit load that page again over the next.)
 	const budget = page.getByRole('region', { name: 'Budget' });
-	await page.goto('/onboarding');
 	await fillDetails(page, bornYearsAgo(30));
 	await page.getByRole('button', { name: 'Choose a goal' }).click();
 	await page.getByRole('radio', { name: '0.5', exact: true }).click();

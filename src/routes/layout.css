@@ -137,6 +137,14 @@
 	}
 }
 
+/* On phones the tab bar floats over the page's foot: a field brought into view (by focus, VoiceOver or a link to it) stops
+   above it, not under it (WCAG 2.4.11). The same space the app layout leaves below its pages. */
+@media (max-width: 759.98px) {
+	html {
+		scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+	}
+}
+
 /* A page's search stays in view while its list scrolls, below the status bar. As wide as the page's gutters, in the page's
    colour, so rows pass under it; the padding is taken back, so it sits where it would without this. */
 .pinned-search {
