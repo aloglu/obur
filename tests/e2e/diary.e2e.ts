@@ -492,6 +492,7 @@ test('the Log tab starts afresh after Log opened for another day and meal (2026-
 	await signedInAs(page, 'Ayşe');
 	await page.goto('/');
 	await page.getByRole('button', { name: 'Previous day' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Yesterday' })).toBeVisible();
 	await meal(page, 'Breakfast').getByRole('button', { name: 'Add food to Breakfast' }).click();
 	await expect(page).toHaveURL(/\/log\?.*date=/);
 	await expect(page.getByText('Adding to Breakfast · Yesterday')).toBeVisible();

@@ -43,13 +43,17 @@ function run<T>(task: ArchiveTask): Promise<T> {
 				let answered = false;
 				worker.once('message', (answer: Answer) => {
 					answered = true;
-					void worker.terminate();
-					if (answer.ok) return resolve(answer.result as T);
-					if (answer.kind === 'archive')
-						return reject(new ArchiveError(answer.code as ArchiveError['code'], answer.detail));
-					if (answer.kind === 'loseit')
-						return reject(new LoseItError(answer.code as LoseItError['code'], answer.detail));
-					reject(new Error(answer.message));
+					// The answer comes once the worker has stopped: until then it still holds the archive, and the next task
+					// would start a second worker beside it (2026-12-13: seen as the memory test failing now and then).
+					const settle = () => {
+						if (answer.ok) return resolve(answer.result as T);
+						if (answer.kind === 'archive')
+							return reject(new ArchiveError(answer.code as ArchiveError['code'], answer.detail));
+						if (answer.kind === 'loseit')
+							return reject(new LoseItError(answer.code as LoseItError['code'], answer.detail));
+						reject(new Error(answer.message));
+					};
+					worker.terminate().then(settle, settle);
 				});
 				worker.once('error', (e) => {
 					if (!answered) reject(e);

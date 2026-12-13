@@ -128,6 +128,8 @@ test('an admin deletes a member, and the deletion is listed by ID only', async (
 	// A passkey check just now: a new session for the same admin (another person would be refused on this page).
 	await signedInAgain(page, adminId);
 	await page.reload();
+	// A tap before the page's script runs opens nothing (seen on a busy WebKit).
+	await page.waitForLoadState('networkidle');
 	const people = page.getByRole('region', { name: 'People' });
 	await people
 		.getByRole('listitem')

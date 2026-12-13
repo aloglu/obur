@@ -58,11 +58,21 @@ An outside review found four points; the owner agreed to these steps.
   `docker` group (run Docker commands through `sg docker -c` until a new login). The local `.env` sets
   `COMPOSE_PROJECT_NAME=obur-dev`: the live obur on this server is also a Compose project called `obur`.
 - Full browser suite on this server (2026-12-13, after steps 2 and 3): 363 passed, 69 skipped, 8 failed, all in
-  phone WebKit (diary, goals, pounds, recipes, saved-meals: clicks that wait for "stable", navigations interrupted by
-  /more/units). The same tests fail the same way on bcbccf8, before this work: an existing problem on this machine
-  (WebKit in the Playwright 1.64.1 image here, or this date/zone), not yet looked into. Desktop Chromium all pass.
-- Flaky, not caused by this work: `archive-thread.test.ts` ("keeps no finished archive in memory") failed 2 of 4 runs
-  on Node 24.24.0: one `gc()` call does not always collect the archive. Not yet looked into.
+  phone WebKit; the same on bcbccf8. Found (2026-12-13): three workers starve WebKit of CPU on this shared server
+  (load 5 to 9 on 6 cores). Traces showed clicks retried for up to 8 s while a toast covered the control, and a
+  `page.goto` cut off: it stopped the page's data refresh, and SvelteKit's fallback reload of the old page took over.
+  The same 5 files with one worker: 77 of 77. Fixed: `phone-webkit` runs one worker at a time (`workers: 1` in its
+  project; the release workflow already runs one in all). Two other races this showed, fixed in the tests:
+  `data.e2e.ts` waits for the page after a reload before tapping Delete account; `diary.e2e.ts:489` waits for
+  "Yesterday" before tapping Add food. Full suite after: 371 passed, 69 skipped, 0 failed (13.8 min).
+- Fixed (2026-12-13): `archive-thread.test.ts` ("keeps no finished archive in memory") failed now and then. The
+  test was right: the archive came back before its worker thread had stopped, and the stopping thread still held
+  it for a moment; the next task could also start a second worker beside it. Now the result or error is given once
+  the worker has stopped. A probe of the same check: 4 of 150 kept before, 0 of 300 after; the test 10 of 10.
+  Vitest 1,301 passed.
+- Not changed, for the owner: no page sets `scroll-padding`, so on phones a field brought into view by focus can
+  stop under the floating tab bar (WCAG 2.4.11). A `scroll-padding-bottom` the tab bar's size would fix it; it did
+  not change the tests, so it is left as a suggestion.
 
 ## Sign-in warning flash, 2026-11-26 (owner report and go)
 

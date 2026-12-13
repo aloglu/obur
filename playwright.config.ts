@@ -104,6 +104,9 @@ export default defineConfig({
 			name: 'phone-webkit',
 			testIgnore: 'auth.e2e.ts',
 			dependencies: ['auth-journey'],
+			// One WebKit at a time: several starve it of CPU (clicks wait seconds for a toast to go, navigations are cut
+			// off by a slow page's reload, tests pass their 30 s), as on the release runner (release.yml).
+			workers: 1,
 			use: { ...devices['iPhone 13'] }
 		},
 		{
