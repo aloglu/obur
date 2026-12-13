@@ -24,16 +24,22 @@ An outside review found four points; the owner agreed to these steps.
    must be current), and tells the operator that after a restore to an older moment removed passkeys and old recovery
    codes work again, so everyone checks their passkeys and makes new codes. Recorded in the design (provisional;
    reapplying removals automatically is deferred).
-2. Next: Speak and Scan send the source the sheet shows; the server refuses when the person's choice changed since
-   (owner: refuse and ask to open again, not a new question in the sheet).
-3. Then: a warning on the Server page while an account was deleted after the admin last copied the list.
+2. Done: Speak and Scan send the source the sheet shows (`expect`); the server refuses with `source_changed` when the
+   person's choice changed since, and nothing goes out. The sheet says so, offers Close (no Try again) and reloads
+   the page data so it opens with the new choice. A request without `expect` reaches only the server's add-on.
+   Unit tests (`model-source.test.ts`) and two browser tests (`own-key.e2e.ts`: Scan in both browsers, Speak in
+   Chromium). check, lint, Vitest and the own-key, scan and speak browser tests pass (218 passed, 35 skipped).
+3. Next: a warning on the Server page while an account was deleted after the admin last copied the list.
 4. Done (docs): `docs/privacy.md` ("Who can see what": members, admins, the operator, what leaves the server, the
    phone, deletion and backups), linked from both READMEs; `SECURITY.md` (GitHub private reports). Still open: the
    Help item that links to it (owner: docs only, a help item may point there; needs en and tr messages). The Help
    answer "Who can see my diary? Only you." says nothing about the operator; the new item should cover that.
    GitHub's private vulnerability reporting is off for the repository: the owner turns it on (Settings → Security).
-- Blocked here (2026-12-13): this machine has Node 20 without npm, and no Docker access, so steps 2, 3 and the Help
-  item wait for a machine where `npm run check`, Vitest and the browser tests run.
+- Tools (2026-12-13, owner's go): Node 24.24.0 in `~/.local/opt/node` (linked from `~/.local/bin`), the user in the
+  `docker` group (run Docker commands through `sg docker -c` until a new login). The local `.env` sets
+  `COMPOSE_PROJECT_NAME=obur-dev`: the live obur on this server is also a Compose project called `obur`.
+- Flaky, not caused by this work: `archive-thread.test.ts` ("keeps no finished archive in memory") failed 2 of 4 runs
+  on Node 24.24.0: one `gc()` call does not always collect the archive. Not yet looked into.
 
 ## Sign-in warning flash, 2026-11-26 (owner report and go)
 

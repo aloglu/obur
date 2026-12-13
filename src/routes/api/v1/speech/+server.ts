@@ -1,5 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import { readBody } from '#lib/server/http.ts';
+import { expectedSource } from '#lib/server/model-source.ts';
 import { isIsoDate, isValidZone } from '#lib/shared/diary-rules.ts';
 import { MAX_AUDIO_BYTES, SpeechFailure, understandSpeech } from '#lib/server/speech.ts';
 import type { RequestHandler } from './$types';
@@ -12,6 +13,7 @@ const STATUS = {
 	decode_failed: 422,
 	busy: 503,
 	unavailable: 503,
+	source_changed: 409,
 	key_missing: 409,
 	key_refused: 502,
 	no_credit: 502,
@@ -23,7 +25,8 @@ const STATUS = {
 /**
  * POST /api/v1/speech?date=YYYY-MM-DD&zone=Area/City with the recorded clip as the body (audio/*). Returns what was
  * heard as an entry to confirm; writes nothing. The audio is not kept. `&via=server`: this recording goes to the
- * server's own add-on even when the person chose their key. `&at=<ISO time>`: when it was recorded, which relative
+ * server's own add-on even when the person chose their key. `&expect=<server|openai|openrouter>`: what the page showed
+ * would read it; when the person's choice changed since, the answer is `source_changed` and the clip goes nowhere. `&at=<ISO time>`: when it was recorded, which relative
  * days ("yesterday") count from; a time in the future or over a day ago counts as now.
  */
 const DAY_MS = 24 * 3600_000;
@@ -49,6 +52,7 @@ export const POST: RequestHandler = async ({ request, url, locals }) => {
 			zone,
 			request.headers.get('content-type') ?? 'audio/mp4',
 			url.searchParams.get('via') === 'server',
+			expectedSource(url.searchParams.get('expect')),
 			recordedAt(url.searchParams.get('at'))
 		);
 		return json({ ...result, totalMs: Math.round(performance.now() - started) });

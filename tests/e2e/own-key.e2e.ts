@@ -21,6 +21,16 @@ async function useKey(
 	feature: 'speak' | 'scan'
 ) {
 	await page.goto('/more');
+	await chooseKey(page, provider, key, feature);
+}
+
+/** The same, on the page that is open, as another device would: the page itself is not told. */
+async function chooseKey(
+	page: Page,
+	provider: 'openai' | 'openrouter',
+	key: string,
+	feature: 'speak' | 'scan'
+) {
 	await page.evaluate(
 		async ([provider, key, feature]) => {
 			const send = (method: string, path: string, body: unknown) =>
@@ -146,6 +156,33 @@ test('Scan with a key: the copied table fills the form, read by the company and 
 	await expect(page.getByRole('heading', { level: 1, name: 'Speak and Scan' })).toBeVisible();
 });
 
+// 2026-12-13 review: a sheet opened showing the server's add-on, then the person chose their key on another device.
+test('Scan sends nothing when the choice changed after the sheet opened, and asks to open it again', async ({
+	page
+}, testInfo) => {
+	const name = `Değişen ${testInfo.project.name}`;
+	const key = keyFor(name);
+	await signedInAs(page, name);
+	await page.goto('/log?scan=1');
+	const sheet = page.getByRole('dialog', { name: 'Scan a label' });
+	await expect(sheet).toBeVisible();
+	await expect(sheet.getByText('With your OpenAI key')).toBeHidden();
+	await page.waitForLoadState('networkidle');
+	await chooseKey(page, 'openai', key, 'scan');
+	await page
+		.getByLabel('Choose photo')
+		.setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
+	const card = page.getByRole('alert').filter({ hasText: 'Your Scan setting changed' });
+	await expect(card).toContainText('nothing was sent');
+	expect(await lastRequest(key)).toEqual({});
+	await card.getByRole('button', { name: 'Close' }).click();
+	await expect(sheet).toBeHidden();
+
+	// Opened again, the sheet names the company before anything is sent.
+	await page.goto('/log?scan=1');
+	await expect(page.getByText('With your OpenAI key')).toBeVisible();
+});
+
 test.describe('Speak with a key', () => {
 	// Chromium's fake microphone; WebKit in Playwright has none.
 	test.skip(({ browserName }) => browserName !== 'chromium', 'needs a fake microphone');
@@ -183,6 +220,29 @@ test.describe('Speak with a key', () => {
 		await expect(speak).toContainText('Your OpenRouter account is out of credit');
 		await expect(speak.getByRole('button', { name: 'Record again' })).toBeVisible();
 		await expect(speak.getByRole('button', { name: 'Type it instead' })).toBeVisible();
+	});
+
+	test('Speak sends nothing when the choice changed after the sheet opened (2026-12-13 review)', async ({
+		page
+	}) => {
+		const key = keyFor('Değişen Ses');
+		await signedInAs(page, 'Değişen Ses');
+		await page.goto('/log');
+		await page.getByRole('button', { name: 'Speak' }).click();
+		const speak = page.getByRole('dialog', { name: 'Speak' });
+		await expect(speak).toContainText('Listening');
+		await expect(speak).not.toContainText('With your OpenAI key');
+		await chooseKey(page, 'openai', key, 'speak');
+		await page.waitForTimeout(1200);
+		await speak.getByRole('button', { name: 'Done' }).click();
+		const card = speak.getByRole('alert').filter({ hasText: 'Your Speak setting changed' });
+		await expect(card).toContainText('nothing was sent');
+		expect(await lastRequest(key)).toEqual({});
+		await expect(card.getByRole('button', { name: 'Try again' })).toBeHidden();
+		await card.getByRole('button', { name: 'Close' }).click();
+		await expect(speak).toBeHidden();
+		await page.getByRole('button', { name: 'Speak' }).click();
+		await expect(speak).toContainText('With your OpenAI key');
 	});
 });
 

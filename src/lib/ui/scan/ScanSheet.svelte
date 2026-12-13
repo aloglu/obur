@@ -20,7 +20,7 @@
 	import ImageOff from '@lucide/svelte/icons/image-off';
 	import Table2 from '@lucide/svelte/icons/table-2';
 	import Timer from '@lucide/svelte/icons/timer';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
 	import { accountHeaders, wrongAccount } from '#lib/client/account.ts';
@@ -64,7 +64,12 @@
 			line: m.scan_unavailable_line(),
 			icon: CircleAlert
 		}),
-		offline: () => ({ title: m.scan_offline(), line: m.scan_offline_line(), icon: CloudOff })
+		offline: () => ({ title: m.scan_offline(), line: m.scan_offline_line(), icon: CloudOff }),
+		changed: () => ({
+			title: m.scan_source_changed(),
+			line: m.scan_source_changed_line(),
+			icon: CircleAlert
+		})
 	} satisfies Record<string, () => Problem>;
 
 	let problem = $state<Problem | null>(null);
@@ -243,14 +248,25 @@
 		send(lastImage, ++attempt, viaServer);
 	}
 
+	/**
+	 * The person's Speak and Scan choice changed on another device after this sheet opened: no photo is sent again
+	 * until it is opened again with the new choice shown (2026-12-13 review).
+	 */
+	let changed = $state(false);
+
 	async function send(image: Blob, mine: number, viaServer = false) {
 		try {
+			if (changed && !viaServer) {
+				problem = P.changed();
+				return;
+			}
 			// A busy scanner: wait in line and ask again, for up to two minutes.
 			const started = Date.now();
 			let response: Response;
 			let body: { error?: string; ahead?: number; proposal?: LabelProposal; blurry?: boolean };
 			for (;;) {
-				response = await fetch(`/api/v1/scan${viaServer ? '?via=server' : ''}`, {
+				// What this sheet says reads the photo: the server refuses if the person's choice is now different.
+				response = await fetch(`/api/v1/scan?${viaServer ? 'via=server' : `expect=${source}`}`, {
 					method: 'POST',
 					headers: { 'content-type': 'image/jpeg', ...accountHeaders() },
 					body: image
@@ -265,6 +281,13 @@
 			waiting = null;
 			if (!response.ok) {
 				if (wrongAccount(body.error ?? '', response.status)) return;
+				if (body.error === 'source_changed') {
+					changed = true;
+					problem = P.changed();
+					// Opened again, the sheet shows the new choice.
+					invalidateAll();
+					return;
+				}
 				if (source !== 'server' && !viaServer && REMOTE_ERRORS.includes(body.error ?? '')) {
 					remote = remoteProblem(body.error as RemoteError, source, 'scan');
 					return;
@@ -398,6 +421,9 @@
 		<Notice tone="warn" title={problem.title} icon={problem.icon}>
 			{problem.line}
 			{#snippet actions()}
+				{#if changed}
+					<Button wide onclick={close}>{m.sheet_close()}</Button>
+				{/if}
 				<Button variant="ghost" wide onclick={byHand}>{m.scan_by_hand()}</Button>
 			{/snippet}
 		</Notice>

@@ -5,7 +5,7 @@
 	// The microphone's raw samples go through an AudioWorklet and become a 16 kHz WAV here, which the speech add-on reads
 	// without FFmpeg (2026-11-22 audits A11/G02/G03; tested on an iPhone, Safari and Home Screen, 2026-11-23).
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { asset, resolve } from '$app/paths';
 	import { PROVIDER_NAME, type RemoteError, type Source } from '#lib/shared/remote-models.ts';
 	import { REMOTE_ERRORS, remoteProblem, type RemoteProblem } from '../remote-problem.ts';
@@ -43,6 +43,12 @@
 	type Phase = 'starting' | 'listening' | 'working' | 'failed';
 	type Problem = { title: string; line: string; tone: 'info' | 'warn' | 'bad'; icon: typeof Mic };
 	const P = {
+		changed: () => ({
+			title: m.speak_source_changed(),
+			line: m.speak_source_changed_line(),
+			tone: 'warn',
+			icon: CircleAlert
+		}),
 		offline: () => ({
 			title: m.speak_offline(),
 			line: m.speak_offline_line(),
@@ -114,6 +120,11 @@
 	let recordedAt = '';
 	/** The last failure can be fixed by sending the same recording again (the server was busy or unreachable). */
 	let resend = $state(false);
+	/**
+	 * The person's Speak and Scan choice changed on another device after this sheet opened: nothing is recorded or
+	 * sent again until it is opened again with the new choice shown (2026-12-13 review).
+	 */
+	let changed = $state(false);
 	/** The sheet was closed: a microphone permission answered after that must not start recording (A29). */
 	let closed = false;
 	let seconds = $state(0);
@@ -252,7 +263,8 @@
 		sending = request;
 		try {
 			const response = await fetch(
-				`/api/v1/speech?date=${date}&zone=${encodeURIComponent(deviceZone())}&at=${encodeURIComponent(recordedAt)}${viaServer ? '&via=server' : ''}`,
+				// What this sheet says reads the recording: the server refuses if the person's choice is now different.
+				`/api/v1/speech?date=${date}&zone=${encodeURIComponent(deviceZone())}&at=${encodeURIComponent(recordedAt)}${viaServer ? '&via=server' : `&expect=${source}`}`,
 				{
 					method: 'POST',
 					headers: { 'content-type': audio.type, ...accountHeaders() },
@@ -268,6 +280,14 @@
 			if (closed) return;
 			if (response.ok && body.entry) return onheard(body.entry);
 			if (wrongAccount(body.error ?? '', response.status)) return;
+			if (body.error === 'source_changed') {
+				changed = true;
+				lastAudio = null;
+				fail(P.changed());
+				// Opened again, the sheet shows the new choice.
+				invalidateAll();
+				return;
+			}
 			if (source !== 'server' && !viaServer && REMOTE_ERRORS.includes(body.error ?? '')) {
 				remote = remoteProblem(body.error as RemoteError, source, 'speak');
 				phase = 'failed';
@@ -334,7 +354,11 @@
 			{#snippet actions()}
 				<div class="grid grid-cols-2 gap-2">
 					<Button variant="ghost" onclick={ontype}>{m.speak_type_instead()}</Button>
-					<Button onclick={tryAgain}>{m.speak_try_again()}</Button>
+					{#if changed}
+						<Button onclick={onclose}>{m.sheet_close()}</Button>
+					{:else}
+						<Button onclick={tryAgain}>{m.speak_try_again()}</Button>
+					{/if}
 				</div>
 			{/snippet}
 		</Notice>

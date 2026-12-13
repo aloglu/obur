@@ -21,6 +21,7 @@ const perPerson = new RateLimiter(40, 10 * 60_000);
 
 export type SpeechError =
 	| 'off'
+	| 'source_changed'
 	| 'limited'
 	| 'too_large'
 	| 'too_long'
@@ -52,7 +53,8 @@ async function promptFor(userId: string): Promise<string> {
 
 /**
  * `viaServer`: this one recording goes to the server's add-on even when the person chose their key (the link after a
- * provider's refusal). Never the other way round: nothing goes to a provider unless the person chose it.
+ * provider's refusal). Never the other way round: nothing goes to a provider unless the person chose it. `expected`:
+ * what the page showed would read it (requestSource).
  */
 export async function understandSpeech(
 	userId: string,
@@ -60,13 +62,18 @@ export async function understandSpeech(
 	viewed: string,
 	zone: string,
 	mime = 'audio/mp4',
-	viaServer = false,
+	viaServer: boolean,
+	expected: Source | null,
 	recordedAt: Date = new Date()
 ): Promise<{ entry: ParsedEntry; source: Source; audioS: number; asrMs: number; queueMs: number }> {
-	const source = await requestSource(viaServer, hasLocal('speak'), () =>
-		effectiveSource(userId, 'speak')
+	const source = await requestSource(
+		viaServer,
+		hasLocal('speak'),
+		() => effectiveSource(userId, 'speak'),
+		expected
 	);
 	if (source === 'local_missing') throw new SpeechFailure('unavailable');
+	if (source === 'changed') throw new SpeechFailure('source_changed');
 	if (!source) throw new SpeechFailure('off');
 	// An empty clip, or one too short for a word (Done tapped at once), is nothing heard, not an error: OpenAI
 	// refuses it as a failure (2026-11-25 Review.md audit, 2.2).

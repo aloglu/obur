@@ -26,7 +26,14 @@ const TIMEOUT_MS = 30_000;
 const perPerson = new RateLimiter(30, 10 * 60_000);
 
 export type ScanError =
-	'off' | 'limited' | 'too_large' | 'decode_failed' | 'busy' | 'unavailable' | RemoteError;
+	| 'off'
+	| 'limited'
+	| 'too_large'
+	| 'decode_failed'
+	| 'busy'
+	| 'unavailable'
+	| 'source_changed'
+	| RemoteError;
 
 export class ScanFailure extends Error {
 	readonly code: ScanError;
@@ -39,11 +46,15 @@ export class ScanFailure extends Error {
 	}
 }
 
-/** `viaServer`: this one photo goes to the server's add-on even when the person chose their key. */
+/**
+ * `viaServer`: this one photo goes to the server's add-on even when the person chose their key. `expected`: what the
+ * page showed would read it (requestSource).
+ */
 export async function scanLabel(
 	userId: string,
 	image: Uint8Array,
-	viaServer = false
+	viaServer: boolean,
+	expected: Source | null
 ): Promise<{
 	proposal: LabelProposal;
 	source: Source;
@@ -51,10 +62,14 @@ export async function scanLabel(
 	ocrMs: number;
 	queueMs: number;
 }> {
-	const source = await requestSource(viaServer, hasLocal('scan'), () =>
-		effectiveSource(userId, 'scan')
+	const source = await requestSource(
+		viaServer,
+		hasLocal('scan'),
+		() => effectiveSource(userId, 'scan'),
+		expected
 	);
 	if (source === 'local_missing') throw new ScanFailure('unavailable');
+	if (source === 'changed') throw new ScanFailure('source_changed');
 	if (!source) throw new ScanFailure('off');
 	if (image.length === 0) throw new ScanFailure('decode_failed');
 	if (image.length > MAX_IMAGE_BYTES) throw new ScanFailure('too_large');
