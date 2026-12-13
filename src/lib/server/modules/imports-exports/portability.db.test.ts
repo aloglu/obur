@@ -1121,7 +1121,9 @@ describe('account deletion', () => {
 
 		// The admin sees an opaque ID and the date; members see nothing.
 		const list = await portability.deletions(AYSE);
-		expect(list).toEqual([{ accountId: MEHMET, deletedAt: expect.any(String), by: 'self' }]);
+		expect(list).toEqual([
+			{ accountId: MEHMET, deletedAt: expect.any(String), by: 'self', copied: false }
+		]);
 		expect(await portability.deletions(ZEYNEP)).toEqual([]);
 	});
 
@@ -1148,6 +1150,37 @@ describe('account deletion', () => {
 			await tx`delete from users where id = ${MEHMET}`;
 		});
 		await expect(del).rejects.toMatchObject({ code: '42501' });
+	});
+});
+
+// 2026-12-13 review: the Server page asks for a new copy of the list while an entry was never copied off the server.
+describe('copying the deleted-accounts list', () => {
+	it('marks only the entries copied, by an admin, and nothing else changes', async () => {
+		await portability.deleteAccount(AYSE, ZEYNEP);
+		expect(await portability.deletionsToCopy(AYSE)).toBe(1);
+		expect(await portability.deletions(AYSE)).toMatchObject([{ accountId: ZEYNEP, copied: false }]);
+
+		// A member neither sees nor marks the list.
+		expect(await portability.markDeletionsCopied(MEHMET, [ZEYNEP])).toBe(0);
+		expect(await portability.deletionsToCopy(MEHMET)).toBe(0);
+		expect(await portability.deletionsToCopy(AYSE)).toBe(1);
+
+		expect(await portability.markDeletionsCopied(AYSE, [ZEYNEP])).toBe(1);
+		expect(await portability.markDeletionsCopied(AYSE, [ZEYNEP])).toBe(0);
+		expect(await portability.deletionsToCopy(AYSE)).toBe(0);
+		expect(await portability.deletions(AYSE)).toMatchObject([{ accountId: ZEYNEP, copied: true }]);
+
+		// Deleted while the page showed the older list: copying that list leaves the new entry to copy.
+		await portability.deleteAccount(MEHMET, MEHMET);
+		expect(await portability.markDeletionsCopied(AYSE, [ZEYNEP])).toBe(0);
+		expect(await portability.deletionsToCopy(AYSE)).toBe(1);
+
+		// The runtime role can change when it was copied, and nothing else.
+		const moved = appSql.begin(async (tx) => {
+			await tx`select set_config('app.user_id', ${AYSE}, true)`;
+			await tx`update account_deletions set deleted_at = now() where account_id = ${ZEYNEP}`;
+		});
+		await expect(moved).rejects.toMatchObject({ code: '42501' });
 	});
 });
 

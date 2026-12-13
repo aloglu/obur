@@ -21,7 +21,8 @@ list comes back.
   server still restores everything else: people enter their AI keys again, and each device turns its reminders on
   again (Settings → Reminders).
 - **The deleted-accounts list** from Server → Backups → Deleted accounts. Copy it whenever an account is deleted
-  (**Copy list** gives the entries in the form `finish` takes below). Each entry is an account ID and the date. It
+  (**Copy list** gives the entries in the form `finish` takes below; until you copy it, Server says "Copy this list
+  again" and More → Server says "Copy the deleted accounts"). Each entry is an account ID and the date. It
   never contains diary content.
 
 Deleted accounts remain in backups until those expire (`OBUR_BACKUP_KEEP_WEEKS`, 5 weeks by default). That is why

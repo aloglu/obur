@@ -22,6 +22,8 @@
 		reminders: boolean;
 		/** A newer published version, for an admin who turned the check on (Server). */
 		newerVersion?: string | null;
+		/** Deleted accounts the admin has not copied off the server yet. */
+		deletionsToCopy?: number;
 	}
 	let {
 		isAdmin,
@@ -31,7 +33,8 @@
 		recipeCount,
 		mealCount,
 		reminders,
-		newerVersion = null
+		newerVersion = null,
+		deletionsToCopy = 0
 	}: Props = $props();
 
 	async function signOut() {
@@ -85,7 +88,11 @@
 		<NavRow
 			href={resolve('/(app)/server')}
 			label={m.more_server()}
-			value={newerVersion ? m.more_server_update() : undefined}
+			value={newerVersion
+				? m.more_server_update()
+				: deletionsToCopy > 0
+					? m.more_server_copy_list()
+					: undefined}
 		/>
 	{/if}
 	<NavRow href={resolve('/(app)/help')} label={m.more_help()} />

@@ -1,0 +1,1 @@
+ALTER TABLE "account_deletions" ADD COLUMN "copied_at" timestamp with time zone;

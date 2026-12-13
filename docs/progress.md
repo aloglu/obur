@@ -29,7 +29,11 @@ An outside review found four points; the owner agreed to these steps.
    the page data so it opens with the new choice. A request without `expect` reaches only the server's add-on.
    Unit tests (`model-source.test.ts`) and two browser tests (`own-key.e2e.ts`: Scan in both browsers, Speak in
    Chromium). check, lint, Vitest and the own-key, scan and speak browser tests pass (218 passed, 35 skipped).
-3. Next: a warning on the Server page while an account was deleted after the admin last copied the list.
+3. Done: `account_deletions.copied_at` (migrations 0072, 0073: UPDATE of that column only, active admins only).
+   **Copy list** marks the entries the page listed (`POST /api/v1/admin/deletions-copied`); while any entry is not
+   copied, Server shows "Copy this list again", the entry says "Not copied yet", and More → Server says "Copy the
+   deleted accounts". Database test (only an admin marks, only listed entries, no other column) and the
+   `data.e2e.ts` deletion test (copying in Chromium; Playwright has no clipboard permission in WebKit).
 4. Done (docs): `docs/privacy.md` ("Who can see what": members, admins, the operator, what leaves the server, the
    phone, deletion and backups), linked from both READMEs; `SECURITY.md` (GitHub private reports). Still open: the
    Help item that links to it (owner: docs only, a help item may point there; needs en and tr messages). The Help
@@ -38,6 +42,10 @@ An outside review found four points; the owner agreed to these steps.
 - Tools (2026-12-13, owner's go): Node 24.24.0 in `~/.local/opt/node` (linked from `~/.local/bin`), the user in the
   `docker` group (run Docker commands through `sg docker -c` until a new login). The local `.env` sets
   `COMPOSE_PROJECT_NAME=obur-dev`: the live obur on this server is also a Compose project called `obur`.
+- Full browser suite on this server (2026-12-13, after steps 2 and 3): 363 passed, 69 skipped, 8 failed, all in
+  phone WebKit (diary, goals, pounds, recipes, saved-meals: clicks that wait for "stable", navigations interrupted by
+  /more/units). The same tests fail the same way on bcbccf8, before this work: an existing problem on this machine
+  (WebKit in the Playwright 1.64.1 image here, or this date/zone), not yet looked into. Desktop Chromium all pass.
 - Flaky, not caused by this work: `archive-thread.test.ts` ("keeps no finished archive in memory") failed 2 of 4 runs
   on Node 24.24.0: one `gc()` call does not always collect the archive. Not yet looked into.
 

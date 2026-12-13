@@ -100,7 +100,8 @@ test('a person deletes their own account after confirming', async ({ page }) => 
 
 test('an admin deletes a member, and the deletion is listed by ID only', async ({
 	page,
-	browser
+	browser,
+	browserName
 }) => {
 	const member = await browser.newContext();
 	const memberPage = await member.newPage();
@@ -150,6 +151,26 @@ test('an admin deletes a member, and the deletion is listed by ID only', async (
 	await expect(deletions).toContainText(memberId);
 	await expect(deletions).toContainText('Deleted by an admin');
 	await expect(deletions).not.toContainText(name);
+
+	// Not yet copied off the server: Server and its row in More ask for a new copy until Copy list (2026-12-13 review).
+	const backups = page.getByRole('region', { name: 'Backups' });
+	await expect(backups.getByText('Copy this list again')).toBeVisible();
+	await expect(deletions.getByRole('listitem').filter({ hasText: memberId })).toContainText(
+		'Not copied yet'
+	);
+	await page.goto('/more');
+	await expect(page.getByRole('link', { name: /Server/ })).toContainText(
+		'Copy the deleted accounts'
+	);
+	if (browserName !== 'chromium') return; // Playwright grants clipboard access in Chromium only.
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.goto('/server');
+	await backups.getByRole('button', { name: 'Copy list' }).click();
+	await expect(page.getByRole('status').filter({ hasText: 'List copied' })).toBeVisible();
+	expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(memberId);
+	// This entry is copied now. (The notice above stays while another browser's run left one of its own.)
+	const entry = deletions.getByRole('listitem').filter({ hasText: memberId });
+	await expect(entry).not.toContainText('Not copied yet');
 });
 
 test('a LoseIt export imports after a preview that checks it against LoseIt’s own totals', async ({

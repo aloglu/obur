@@ -11,7 +11,7 @@
 import { DEFAULT_APP_ICON, isAppIcon } from '../../../shared/app-icons.ts';
 import { DEFAULT_PALETTE, isPalette } from '../../../shared/themes.ts';
 import { randomUUID } from 'node:crypto';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { SNAPSHOT, withUser, type Database, type Tx } from '../../db/identity.ts';
 import { foodSearchKey } from '../../../shared/search-text.ts';
 import { users } from '../auth/index.ts';
@@ -1433,8 +1433,38 @@ export function createPortability(db: Database) {
 			return rows.map((r) => ({
 				accountId: r.accountId,
 				deletedAt: r.deletedAt.toISOString(),
-				by: r.by
+				by: r.by,
+				copied: r.copiedAt !== null
 			}));
+		},
+
+		/** How many deleted accounts the admin has not copied off the server yet (0 for anyone else). */
+		async deletionsToCopy(userId: string) {
+			const [row] = await withUser(db, userId, (tx) =>
+				tx
+					.select({ n: sql<number>`count(*)::int` })
+					.from(accountDeletions)
+					.where(isNull(accountDeletions.copiedAt))
+			);
+			return row?.n ?? 0;
+		},
+
+		/**
+		 * The admin copied these entries off the server. Only the ones the page listed are marked: an account deleted
+		 * while the page was open is still to copy. Admins only (the policy); returns how many were marked.
+		 */
+		async markDeletionsCopied(userId: string, accountIds: string[]) {
+			if (accountIds.length === 0) return 0;
+			const rows = await withUser(db, userId, (tx) =>
+				tx
+					.update(accountDeletions)
+					.set({ copiedAt: sql`now()` })
+					.where(
+						and(inArray(accountDeletions.accountId, accountIds), isNull(accountDeletions.copiedAt))
+					)
+					.returning({ accountId: accountDeletions.accountId })
+			);
+			return rows.length;
 		}
 	};
 }

@@ -74,7 +74,12 @@ export const accountDeletions = pgTable(
 	{
 		accountId: uuid('account_id').primaryKey(),
 		deletedAt: timestamp('deleted_at', { withTimezone: true }).notNull().defaultNow(),
-		by: text('by', { enum: ['self', 'admin'] }).notNull()
+		by: text('by', { enum: ['self', 'admin'] }).notNull(),
+		/**
+		 * When an admin last copied the list with this entry in it (Server → Backups → Copy list). Null: the copy kept
+		 * off the server may lack it, so the Server page asks for a new one (2026-12-13 review).
+		 */
+		copiedAt: timestamp('copied_at', { withTimezone: true })
 	},
 	(t) => [check('account_deletions_by_valid', sql`${t.by} in ('self', 'admin')`)]
 );

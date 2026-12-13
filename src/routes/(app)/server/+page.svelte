@@ -22,6 +22,8 @@
 		accountId: string;
 		deletedAt: string;
 		by: 'self' | 'admin';
+		/** In the last copy the admin made (Copy list). */
+		copied: boolean;
 	}
 
 	let { data } = $props();
@@ -102,21 +104,33 @@
 			? `${date(iso)}, ${clockTime(iso, data.timeFormat ?? 'device')}`
 			: m.members_backups_never();
 
-	async function copyText(text: string, message: string, detail: string) {
+	// The entries as `obur restore finish` takes them: <ID>@<deletion date>. Once copied, the entries are marked, so
+	// the page stops asking for a new copy; only the ones listed here, not one deleted since the page opened.
+	async function copyDeletions() {
+		const listed = deletions;
 		try {
-			await navigator.clipboard.writeText(text);
-			showToast({ message, detail });
+			await navigator.clipboard.writeText(
+				listed.map((d) => `${d.accountId}@${d.deletedAt.slice(0, 10)}`).join(' ')
+			);
 		} catch {
 			showToast({ message: m.members_copy_failed(), detail: m.members_copy_failed_detail() });
+			return;
+		}
+		showToast({
+			message: m.members_deletions_copied(),
+			detail: m.members_deletions_copied_detail()
+		});
+		if (!listed.some((d) => !d.copied)) return;
+		try {
+			await api('POST', '/api/v1/admin/deletions-copied', {
+				accountIds: listed.map((d) => d.accountId)
+			});
+			await invalidateAll();
+		} catch {
+			// The list is copied; the reminder stays until a copy is recorded.
 		}
 	}
-	// The entries as `obur restore finish` takes them: <ID>@<deletion date>.
-	const copyDeletions = () =>
-		copyText(
-			deletions.map((d) => `${d.accountId}@${d.deletedAt.slice(0, 10)}`).join(' '),
-			m.members_deletions_copied(),
-			m.members_deletions_copied_detail()
-		);
+	const toCopy = $derived(deletions.some((d) => !d.copied));
 </script>
 
 <svelte:head><title>{m.server_title()} · {m.app_name()}</title></svelte:head>
@@ -178,6 +192,11 @@
 						{/if}
 					</div>
 					<p class="text-[0.8125rem] leading-snug text-muted">{m.members_deletions_body()}</p>
+					{#if toCopy}
+						<Notice tone="warn" title={m.members_deletions_to_copy()}>
+							{m.members_deletions_to_copy_line()}
+						</Notice>
+					{/if}
 					{#if deletions.length === 0}
 						<p class="py-1 text-[0.875rem] text-muted">{m.members_deletions_none()}</p>
 					{:else}
@@ -190,7 +209,8 @@
 											date(d.deletedAt),
 											d.by === 'self'
 												? m.members_deletions_by_self()
-												: m.members_deletions_by_admin()
+												: m.members_deletions_by_admin(),
+											...(d.copied ? [] : [m.members_deletions_not_copied()])
 										].join(' · ')}</span
 									>
 								</li>

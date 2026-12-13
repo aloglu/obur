@@ -35,5 +35,6 @@
 		mealCount={data.more?.mealCount}
 		reminders={data.pushKey !== null}
 		newerVersion={data.more?.newerVersion}
+		deletionsToCopy={data.more?.deletionsToCopy}
 	/>
 </main>

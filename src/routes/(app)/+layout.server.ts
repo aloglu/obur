@@ -11,6 +11,7 @@ import { maintainOffer } from '#lib/shared/goals.ts';
 import { localDate } from '#lib/shared/diary-rules.ts';
 import type { StoredAchievement } from '#lib/server/modules/progress/index.ts';
 import { describeError } from '#lib/server/log.ts';
+import { portability } from '#lib/server/portability.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ locals, depends, parent }) => {
@@ -26,6 +27,8 @@ export const load: LayoutServerLoad = async ({ locals, depends, parent }) => {
 		mealCount: number;
 		/** A newer published version already known, for an admin who turned the check on (Server). */
 		newerVersion: string | null;
+		/** For an admin: deleted accounts not yet copied off the server (Server → Backups). */
+		deletionsToCopy: number;
 	};
 	// The parts below are independent, so they are read at the same time (2026-11-23 Gemini audit 2, H10: four
 	// waves, one after another). A part that fails only leaves out what it shows.
@@ -80,7 +83,8 @@ export const load: LayoutServerLoad = async ({ locals, depends, parent }) => {
 					catalog.ownCount(normal.userId),
 					recipes.count(normal.userId),
 					savedMeals.count(normal.userId),
-					updates.known(normal.userId, normal.role === 'admin').catch(() => null)
+					updates.known(normal.userId, normal.role === 'admin').catch(() => null),
+					normal.role === 'admin' ? portability.deletionsToCopy(normal.userId) : 0
 				])
 					.then(
 						([
@@ -90,13 +94,15 @@ export const load: LayoutServerLoad = async ({ locals, depends, parent }) => {
 							foodCount,
 							recipeCount,
 							mealCount,
-							newerVersion
+							newerVersion,
+							deletionsToCopy
 						]): More => ({
 							deletedCount: deletedEntries + deletedFoods + deletedMeals,
 							foodCount,
 							recipeCount,
 							mealCount,
-							newerVersion
+							newerVersion,
+							deletionsToCopy
 						})
 					)
 					.catch((e): More | null => {

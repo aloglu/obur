@@ -505,6 +505,20 @@
       "when": 1795370525164,
       "tag": "0071_push_failed_at_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797171339669,
+      "tag": "0072_deletion_list_copied",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797171341330,
+      "tag": "0073_deletion_list_copied_grant",
+      "breakpoints": true
     }
   ]
 }
