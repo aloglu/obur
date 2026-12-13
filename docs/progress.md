@@ -18,6 +18,10 @@ not yet verified.
 
 ## Release 1.0.0-rc.12 (2026-12-13, owner's go)
 
+Published 2026-12-13 (prerelease; `latest` stays). The first Publish stopped at the registry ("unknown blob" while
+pushing `obur`, nothing published); the job alone ran again and passed. The reload line was added to the GitHub
+release notes by hand. Next: the owner updates their server and checks the items below on a phone.
+
 Everything since rc.11: the sign-in page's passkey warning no longer flashes (2026-11-26); the outside review's
 four steps (restore guide, "Who can see what" and SECURITY.md, Speak and Scan refuse a changed source, the
 deleted-accounts list asks for a new copy) and their audit; issue #1 (Continue after the recovery codes shows
