@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import en from '../../../messages/en.json' with { type: 'json' };
 import { HELP, HELP_TOPICS, helpMatches } from './help.ts';
@@ -16,6 +17,11 @@ describe('help', () => {
 				`${h.id} has more paragraphs`
 			).toBeUndefined();
 			expect(HELP_TOPICS).toContain(h.topic);
+			// A linked page has its link text, and the page is in the repository.
+			if (h.doc) {
+				expect(messages[`help_${h.id}_link`], `${h.id} link`).toBeTruthy();
+				expect(existsSync(new URL(`../../../docs/${h.doc}`, import.meta.url)), h.doc).toBe(true);
+			} else expect(messages[`help_${h.id}_link`], `${h.id} link`).toBeUndefined();
 		}
 	});
 

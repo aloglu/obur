@@ -31,6 +31,14 @@ test('Help: from More, searched without Turkish letters, answers open in place',
 		page.getByText('Budget = base burn (BMR × about 1.2) + activity − deficit')
 	).toBeVisible();
 
+	// What the person who runs the server can see, with the full page in the docs (2026-12-13 review).
+	await page.getByRole('searchbox', { name: 'Search help' }).fill('runs the server');
+	await expect(page.getByText(/obur's data is not end-to-end encrypted/)).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Who can see what' })).toHaveAttribute(
+		'href',
+		'https://github.com/aloglu/obur/blob/main/docs/privacy.md'
+	);
+
 	await page.getByRole('searchbox', { name: 'Search help' }).fill('pizza oven');
 	await expect(page.getByText('Nothing matches “pizza oven”.')).toBeVisible();
 });

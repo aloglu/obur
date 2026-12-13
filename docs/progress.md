@@ -16,7 +16,10 @@ not yet verified.
      person, in the database, exports and backups.
 - Rejected (owner): picking a loose match when it is the only food found. The risk of a wrong pick is real.
 
-## Review follow-up, 2026-12-13 (owner's go, order chosen by Claude)
+## Review follow-up, 2026-12-13 (owner's go, order chosen by Claude): all four steps done, unreleased
+
+Next: the owner turns on GitHub's private vulnerability reporting, and reviews the four commits. Not run: the image
+tests (`docker build`, smoke and upgrade tests) for migrations 0072 and 0073, and a real phone.
 
 An outside review found four points; the owner agreed to these steps.
 
@@ -35,9 +38,11 @@ An outside review found four points; the owner agreed to these steps.
    deleted accounts". Database test (only an admin marks, only listed entries, no other column) and the
    `data.e2e.ts` deletion test (copying in Chromium; Playwright has no clipboard permission in WebKit).
 4. Done (docs): `docs/privacy.md` ("Who can see what": members, admins, the operator, what leaves the server, the
-   phone, deletion and backups), linked from both READMEs; `SECURITY.md` (GitHub private reports). Still open: the
-   Help item that links to it (owner: docs only, a help item may point there; needs en and tr messages). The Help
-   answer "Who can see my diary? Only you." says nothing about the operator; the new item should cover that.
+   phone, deletion and backups), linked from both READMEs; `SECURITY.md` (GitHub private reports). Help item done
+   too: "Can the person who runs the server see my data?" under Privacy, with a link to `docs/privacy.md` on GitHub
+   (Help entries may now carry a `doc` link; `help.test.ts` checks the page exists), and "Who can see my diary?" now
+   says no other member can see it in the app, instead of "Only you". English and Turkish. help, turkish and
+   accessibility browser tests pass.
    GitHub's private vulnerability reporting is off for the repository: the owner turns it on (Settings → Security).
 - Tools (2026-12-13, owner's go): Node 24.24.0 in `~/.local/opt/node` (linked from `~/.local/bin`), the user in the
   `docker` group (run Docker commands through `sg docker -c` until a new login). The local `.env` sets

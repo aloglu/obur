@@ -18,7 +18,12 @@ export interface HelpEntry {
 	topic: HelpTopic;
 	/** How many answer paragraphs it has. */
 	answers: number;
+	/** A page in obur's documentation that says more, linked after the answer (help_<id>_link is its text). */
+	doc?: string;
 }
+
+/** Where obur's documentation is read: the published repository, as the Server page's update link. */
+export const DOCS = 'https://github.com/aloglu/obur/blob/main/docs/';
 
 export const HELP: HelpEntry[] = [
 	{ id: 'log', topic: 'logging', answers: 2 },
@@ -39,6 +44,8 @@ export const HELP: HelpEntry[] = [
 	{ id: 'achievements', topic: 'progress', answers: 2 },
 	{ id: 'reminders', topic: 'reminders', answers: 1 },
 	{ id: 'private', topic: 'privacy', answers: 1 },
+	// 2026-12-13 review: what the person who runs the server can see. The full text stays in the docs (owner).
+	{ id: 'operator', topic: 'privacy', answers: 2, doc: 'privacy.md' },
 	{ id: 'data', topic: 'privacy', answers: 1 },
 	{ id: 'own_key', topic: 'privacy', answers: 2 },
 	{ id: 'updates', topic: 'privacy', answers: 1 }

@@ -10,6 +10,7 @@
 	import PageHead from '#lib/ui/PageHead.svelte';
 	import DayRing from '#lib/ui/progress/DayRing.svelte';
 	import {
+		DOCS,
 		HELP,
 		HELP_TOPICS,
 		helpMatches,
@@ -118,6 +119,16 @@
 											<p>{p}</p>
 										{/if}
 									{/each}
+									{#if h.doc}
+										<!-- eslint-disable svelte/no-navigation-without-resolve -- obur's docs on GitHub, outside the app -->
+										<a
+											href={`${DOCS}${h.doc}`}
+											target="_blank"
+											rel="noreferrer"
+											class="font-semibold text-accent underline">{text(`help_${h.id}_link`)}</a
+										>
+										<!-- eslint-enable svelte/no-navigation-without-resolve -->
+									{/if}
 									{#if h.id === 'rings'}
 										<ul class="flex flex-col gap-2.5">
 											{#each RING_EXAMPLES as example (example.status)}
