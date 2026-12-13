@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 // Nutrient inputs by field; label text alone is ambiguous ("Fat" is inside "Saturated fat").
 const nutrient = (page: Page, field: string) => page.locator(`#n-${field}`);

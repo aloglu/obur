@@ -1,8 +1,8 @@
 // Sheets on phones (owner reports, 2026-11-23): a finger pulls a sheet down and letting go far or fast enough closes it;
 // a short pull springs back. A file picker dismissed without a choice leaves the sheet open (its `cancel` event
 // bubbles, and the sheet used to take it for Escape).
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { signedInAs } from './fixtures.ts';
+import { type Locator, type Page } from '@playwright/test';
+import { expect, signedInAs, test } from './fixtures.ts';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 

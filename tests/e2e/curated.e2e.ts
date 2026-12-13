@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { createFood, signedInAs, choose } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { choose, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 760;
 

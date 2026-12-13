@@ -1,7 +1,7 @@
 // Pages prepared ahead (docs/design.md, "Page changes and the saved copies"): a tab opens from data the service
 // worker fetched before the tap, and a change made in the app is never hidden behind a prepared copy.
-import { expect, test, type Page } from '@playwright/test';
-import { signedInAs } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { expect, signedInAs, test } from './fixtures.ts';
 
 const tabs = (page: Page) =>
 	page.getByRole('navigation', { name: 'Main' }).filter({ visible: true });

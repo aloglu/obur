@@ -1,6 +1,6 @@
 // A setting whose save fails shows what is saved again, so it can be tried again (2026-11-25 Review.md audit, 2.3).
-import { expect, test, type Page } from '@playwright/test';
-import { choose, losingToward, signedInAs } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { choose, expect, losingToward, signedInAs, test } from './fixtures.ts';
 
 /** Every change to `url` fails as a server error would. */
 const refuse = (page: Page, url: string) =>

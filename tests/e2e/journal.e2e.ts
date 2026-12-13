@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { apiAs, signedInAs } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { apiAs, expect, signedInAs, test } from './fixtures.ts';
 
 const zone = 'Europe/Istanbul';
 

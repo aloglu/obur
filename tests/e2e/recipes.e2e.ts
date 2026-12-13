@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { createFood, signedInAs, choose } from './fixtures.ts';
+import { choose, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 test('create a recipe, log a serving, edit it without changing the diary, and keep it private', async ({
 	page,

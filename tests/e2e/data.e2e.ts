@@ -2,9 +2,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
-import { apiAs, createFood, signedInAgain, signedInAs, staleSessions } from './fixtures.ts';
+import {
+	apiAs,
+	createFood,
+	expect,
+	signedInAgain,
+	signedInAs,
+	staleSessions,
+	test
+} from './fixtures.ts';
 
 const DAY = '2026-10-20';
 
@@ -128,8 +135,6 @@ test('an admin deletes a member, and the deletion is listed by ID only', async (
 	// A passkey check just now: a new session for the same admin (another person would be refused on this page).
 	await signedInAgain(page, adminId);
 	await page.reload();
-	// A tap before the page's script runs opens nothing (seen on a busy WebKit).
-	await page.waitForLoadState('networkidle');
 	const people = page.getByRole('region', { name: 'People' });
 	await people
 		.getByRole('listitem')

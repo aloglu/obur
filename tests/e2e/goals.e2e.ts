@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { apiAs, losingToward, signedInAs, choose } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { apiAs, choose, expect, losingToward, signedInAs, test } from './fixtures.ts';
 
 /** A birth date that makes the person exactly `years` old today (birthdays count from the day itself). */
 const bornYearsAgo = (years: number) => `${new Date().getFullYear() - years}-01-01`;

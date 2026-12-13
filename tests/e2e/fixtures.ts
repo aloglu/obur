@@ -1,9 +1,42 @@
 // Test-runner fixtures that write directly to the disposable e2e database. They create a person and a session
 // row, then hand the browser the session cookie: nothing in the application changes, so no login bypass ships.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import type { Locator, Page } from '@playwright/test';
+import { test as base, type Locator, type Page } from '@playwright/test';
 import postgres from 'postgres';
 import { e2eEnv } from '../../playwright.config.ts';
+
+/**
+ * Waits until the page's script runs. The browser's `load` comes first, and a tap before the script runs does nothing
+ * (seen on a busy phone WebKit: the button took focus and did not open). Only obur's own pages wait: the connection
+ * page, an API answer or a file has no app to start.
+ */
+export async function hydrated(page: Page): Promise<void> {
+	await page.waitForFunction(
+		() =>
+			document.documentElement.hasAttribute('data-hydrated') ||
+			!document.body?.hasAttribute('data-sveltekit-preload-data')
+	);
+}
+
+/** Playwright's `test`, whose page waits for the app after each page load and reload. */
+export const test = base.extend({
+	page: async ({ page }, use) => {
+		const goto = page.goto.bind(page);
+		const reload = page.reload.bind(page);
+		page.goto = async (...args) => {
+			const response = await goto(...args);
+			await hydrated(page);
+			return response;
+		};
+		page.reload = async (...args) => {
+			const response = await reload(...args);
+			await hydrated(page);
+			return response;
+		};
+		await use(page);
+	}
+});
+export { expect } from '@playwright/test';
 
 const sql = postgres(e2eEnv.DATABASE_MIGRATOR_URL, { max: 2, onnotice: () => {} });
 

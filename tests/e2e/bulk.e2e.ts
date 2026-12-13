@@ -1,5 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { apiAs, signedInAs, choose } from './fixtures.ts';
+import { type Locator, type Page } from '@playwright/test';
+import { apiAs, choose, expect, signedInAs, test } from './fixtures.ts';
 
 const zone = 'Europe/Istanbul';
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 760;

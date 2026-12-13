@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { apiAs, createFood, signedInAs, choose } from './fixtures.ts';
+import { apiAs, choose, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 test('a typed sentence becomes items to confirm, logged together and undone together', async ({
 	page

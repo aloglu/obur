@@ -1,12 +1,18 @@
 <script lang="ts">
 	import './layout.css';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { appIconFile, manifestHref } from '#lib/shared/app-icons.ts';
 	import { applyLook, showLanguage } from '#lib/client/prefs.ts';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
+
+	// Marks the page once its script runs (this layout mounts last, after everything on the page): until then a tap
+	// on a button does nothing. The browser tests wait for it after each page load (tests/e2e/fixtures.ts).
+	onMount(() => {
+		document.documentElement.dataset.hydrated = '';
+	});
 
 	// The account's settings arrive with every page change (+layout.server.ts): one changed on another device shows
 	// here without a reload, and this browser's cookies follow, so pages before signing in look the same.

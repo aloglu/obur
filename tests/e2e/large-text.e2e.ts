@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { createFood, signedInAs } from './fixtures.ts';
+import { createFood, expect, signedInAs, test } from './fixtures.ts';
 
 // obur follows the iPhone's text size (static/text-scale.js): the system body font, 17 px at the standard size, sets
 // the root size, capped at 200 %, and large text switches side-by-side layouts to one column.

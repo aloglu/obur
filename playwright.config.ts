@@ -110,6 +110,9 @@ export default defineConfig({
 			// Emulated phone WebKit draws slowly: long journeys spend seconds waiting for controls to settle or for a
 			// toast over the page's last control to go. A stuck test still fails.
 			timeout: 60_000,
+			// A new browser installs the service worker (about 900 files) while the test runs: in emulated WebKit a page
+			// can then take seconds to start or to draw the next page.
+			expect: { timeout: 10_000 },
 			use: { ...devices['iPhone 13'] }
 		},
 		{

@@ -1,6 +1,6 @@
 // A toast can be swiped away on a phone, and dismissed from the keyboard (docs/ui.md, "Toast"; owner, 2026-11-21).
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { createFood, signedInAs } from './fixtures.ts';
+import { type Locator, type Page } from '@playwright/test';
+import { createFood, expect, signedInAs, test } from './fixtures.ts';
 
 async function showToast(page: Page, who: string): Promise<Locator> {
 	await signedInAs(page, who);

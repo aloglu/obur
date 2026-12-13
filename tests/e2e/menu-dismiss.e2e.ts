@@ -1,7 +1,6 @@
 // Menus (docs/ui.md, "Choices"): a tap outside an open menu only closes it, and archiving a food says so where the
 // person is looking (owner reports, 2026-11-16).
-import { expect, test } from '@playwright/test';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 test('a tap outside an open menu closes it without pressing what was under it', async ({
 	page

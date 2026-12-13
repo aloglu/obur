@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { SPEECH_STUB } from '../../playwright.config.ts';
-import { createFood, signedInAs } from './fixtures.ts';
+import { createFood, expect, signedInAs, test } from './fixtures.ts';
 
 // Chromium's and Firefox's fake microphones (set up in playwright.config.ts); WebKit in Playwright has none, so these
 // run in desktop Chromium and Firefox. The iPhone was checked by hand (2026-11-23, spikes/speech-browser).

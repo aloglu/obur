@@ -1,8 +1,7 @@
 // The interface language (docs/design.md, "Interface language"): pages are drawn in the cookie's language, else the
 // phone's, and the cookie is written so the page's scripts agree. Unknown languages never show.
-import { expect, test } from '@playwright/test';
 import { FEATURES_OFF, e2eEnv } from '../../playwright.config.ts';
-import { signedInAs } from './fixtures.ts';
+import { expect, signedInAs, test } from './fixtures.ts';
 
 test('the sign-in page follows the phone’s language, then the device remembers it', async ({
 	playwright

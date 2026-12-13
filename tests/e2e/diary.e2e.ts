@@ -1,6 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test, type Page } from '@playwright/test';
-import { apiAs, createFood, signedInAs, choose, openCaloriesOnly } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import {
+	apiAs,
+	choose,
+	createFood,
+	expect,
+	openCaloriesOnly,
+	signedInAs,
+	test
+} from './fixtures.ts';
 
 const bread = (tag: string) => ({
 	name: `Premium Light Ekmek ${tag}`,

@@ -75,10 +75,13 @@ An outside review found four points; the owner agreed to these steps.
 - Phone WebKit, more (2026-12-13): the project's test limit is 60 s (long journeys wait seconds for a toast over
   Today's last control, "Day complete"); `goals.e2e.ts:167` no longer opens two pages before setup. The five files
   3 times each: 110 passed, 2 failed. Both were a tap before the page's script ran (`page.goto` waits for `load`,
-  which comes before SvelteKit starts): the button took focus but did nothing. **Proposed, not done:** the app
-  layout marks the page once its script runs, and the tests wait for that mark after each load (a shared `test`
-  in `tests/e2e/fixtures.ts`, about 40 files' imports). About 2 in 100 WebKit runs fail this way; the release
-  workflow's one retry reports them as flaky.
+  which comes before SvelteKit starts): the button took focus but did nothing. Done (owner: "whatever you think is
+  best"): the root layout marks `<html data-hydrated>` once it mounts (it mounts last), and every test file takes
+  `test` and `expect` from `tests/e2e/fixtures.ts`, whose page waits for the mark after each `goto` and `reload`
+  (only on obur's pages: the connection page and API answers have no app). Then 111 of 112; the last failure was a
+  slow page, not a stuck one: a new browser installs the service worker (about 900 files) during each test, and the
+  Log page drew 4 s after the tap. Phone WebKit checks now wait 10 s (`expect.timeout` in its project); the service
+  worker stays on, as people use it. Full browser suite: 371 passed, 69 skipped, 0 failed (14.9 min).
 - Issue #1 (Login Flow: after joining, Continue under the recovery codes seemed to do nothing until Copy). Owner:
   most likely a laptop on a tethered phone connection (fast, but it drops now and then). Found: Continue depends
   only on the "I've saved these codes" box (Copy and Download change nothing for it); the live server logged no

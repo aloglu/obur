@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { apiAs, signedInAs } from './fixtures.ts';
+import { apiAs, expect, signedInAs, test } from './fixtures.ts';
 
 test('water: quick additions add up and can be undone', async ({ page }) => {
 	await signedInAs(page, 'Ayşe');

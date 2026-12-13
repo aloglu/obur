@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { signedInAs } from './fixtures.ts';
+import { expect, signedInAs, test } from './fixtures.ts';
 
 test('Help: from More, searched without Turkish letters, answers open in place', async ({
 	page

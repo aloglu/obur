@@ -1,9 +1,9 @@
 // Screenshots for the owner's review of A43 (unknown calories), not a test. Runs only with the marker file
 // .review-shots: `touch .review-shots && npm run test:e2e -- review-a43 --project desktop-chromium`.
 import { existsSync, mkdirSync } from 'node:fs';
-import { test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { e2eEnv } from '../../playwright.config.ts';
-import { apiAs, createFood, signedInAs, withoutCalories } from './fixtures.ts';
+import { apiAs, createFood, signedInAs, test, withoutCalories } from './fixtures.ts';
 
 test.skip(!existsSync('.review-shots'), 'design review screenshots only on request');
 test.skip(({ browserName }) => browserName !== 'chromium', 'one browser is enough');

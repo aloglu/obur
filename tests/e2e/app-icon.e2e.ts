@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { signedInAgain, signedInAs } from './fixtures.ts';
+import { expect, signedInAgain, signedInAs, test } from './fixtures.ts';
 
 // Chromium reports these links' href to Playwright with the origin in front: the path, with or without it.
 const at = (path: string) =>

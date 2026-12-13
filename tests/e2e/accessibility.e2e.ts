@@ -1,8 +1,8 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 test.setTimeout(600_000);
 // Automated checks (axe, WCAG 2.2 A and AA) on every page at rest, light and dark: the signed-in pages with some

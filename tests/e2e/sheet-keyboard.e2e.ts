@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 // A browser test can't open a phone's keyboard, so this stands in for what an iPhone reports with one up: a smaller
 // visible area, either at the bottom (the phone moved the page up to keep the field in view) or at the top.

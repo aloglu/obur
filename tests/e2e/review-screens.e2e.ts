@@ -2,9 +2,9 @@
 // .review-shots exists in the project folder: `touch .review-shots && npm run test:e2e -- review-screens
 // --project desktop-chromium`. Phone-sized Chromium (for Speak's fake microphone), light and dark, example data.
 import { existsSync, mkdirSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { e2eEnv } from '../../playwright.config.ts';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 test.skip(!existsSync('.review-shots'), 'design review screenshots only on request');
 test.skip(({ browserName }) => browserName !== 'chromium', 'one browser is enough');

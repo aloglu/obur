@@ -1,7 +1,7 @@
 // obur needs a connection (docs/design.md, "Connection required"): one page says so when a page can't load, a save
 // that fails says so and keeps what was typed, a save sent again counts once, nothing of a person's data is kept on
 // the device, and entries an older version left waiting are sent once (one release only).
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { e2eEnv } from '../../playwright.config.ts';
 import { foodFingerprint } from '../../src/lib/shared/diary-rules.ts';
 import type { FoodDetail } from '../../src/lib/shared/food-types.ts';
@@ -9,11 +9,13 @@ import {
 	apiAs,
 	choose,
 	createFood,
+	expect,
 	losingToward,
 	notesOf,
 	openCaloriesOnly,
 	rowCount,
-	signedInAs
+	signedInAs,
+	test
 } from './fixtures.ts';
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 760;

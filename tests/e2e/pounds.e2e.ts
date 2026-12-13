@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { apiAs, choose, losingToward, signedInAs } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { apiAs, choose, expect, losingToward, signedInAs, test } from './fixtures.ts';
 
 /** Changes the weight unit on Units and waits for it to be saved. */
 async function setUnit(page: Page, label: 'Pounds (lb)' | 'Kilograms (kg)') {

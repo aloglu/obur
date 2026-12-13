@@ -1,5 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { type Locator, type Page } from '@playwright/test';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 const foodsNamed = async (page: Page, tag: string, count = 16) => {
 	const ids: string[] = [];

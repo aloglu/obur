@@ -3,9 +3,9 @@
 // Each option is applied to the real page with CSS and DOM moves; a number on each card is the order in which the
 // Tab key and a screen reader reach it (the page's order).
 import { existsSync, mkdirSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { e2eEnv } from '../../playwright.config.ts';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 test.skip(!existsSync('.review-shots'), 'design review screenshots only on request');
 test.skip(({ browserName }) => browserName !== 'chromium', 'one browser is enough');

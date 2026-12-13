@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 test('signed-out visitors land on sign-in, served with self-hosted assets only', async ({
 	page,

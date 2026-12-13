@@ -6,9 +6,9 @@
 // worker's included, pays a phone-like round trip in both browsers. Chromium also gets a 4x slower processor.
 import { spawn, type ChildProcess } from 'node:child_process';
 import net from 'node:net';
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { e2eEnv } from '../../playwright.config.ts';
-import { signedInAs } from './fixtures.ts';
+import { expect, signedInAs, test } from './fixtures.ts';
 
 const SERVER_PORT = 4195;
 const PROXY_PORT = 4196;

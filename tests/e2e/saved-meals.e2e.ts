@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { apiAs, createFood, signedInAs, choose } from './fixtures.ts';
+import { apiAs, choose, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 test('save a meal, log it to another day and meal, undo, then edit and delete it', async ({
 	page

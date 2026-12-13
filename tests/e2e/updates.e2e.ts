@@ -2,9 +2,8 @@
 // GitHub's list of published versions is played by the stand-in in tests/e2e/speech-stub.ts. The switch is one
 // setting for the whole installation, so only one browser runs this, and it leaves the switch off.
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
 import { SPEECH_STUB } from '../../playwright.config.ts';
-import { signedInAgain, signedInAs, staleSessions } from './fixtures.ts';
+import { expect, signedInAgain, signedInAs, staleSessions, test } from './fixtures.ts';
 
 const current: string = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const publish = (status: number, names: string[]) =>

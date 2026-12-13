@@ -1,8 +1,8 @@
 // People's own OpenAI or OpenRouter key for Speak and Scan (docs/ui.md, "Your own AI key for Speak and Scan"),
 // against the stand-in provider in tests/e2e/speech-stub.ts: a key starting "sk-good" is accepted.
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { NO_ADDONS, SPEECH_STUB } from '../../playwright.config.ts';
-import { signedInAs, staleSessions } from './fixtures.ts';
+import { expect, signedInAs, staleSessions, test } from './fixtures.ts';
 
 const keyFor = (name: string) => `sk-good-${name.replace(/\W/g, '')}-0123456789ABCD`;
 const nextAnswer = (key: string, status: number, body: unknown) =>

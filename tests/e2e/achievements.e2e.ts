@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { apiAs, losingToward, signedInAs } from './fixtures.ts';
+import { apiAs, expect, losingToward, signedInAs, test } from './fixtures.ts';
 
 const zone = 'Europe/Istanbul';
 const daysAgo = (n: number) => {

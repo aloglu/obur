@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { createFood, signedInAs } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { createFood, expect, signedInAs, test } from './fixtures.ts';
 
 const iconIn = (scope: ReturnType<Page['locator']>, hex: string) =>
 	scope.locator(`img[src="/icons/food/${hex}.svg"]`);

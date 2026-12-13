@@ -1,8 +1,8 @@
 // Archived and deleted foods (docs/ui.md, "Archived and deleted"): the archive has its own page, opened from the top
 // of Foods; several foods are restored or deleted at once, Select all takes the whole archive, every step has Undo,
 // and deleted foods wait in Recently deleted, grouped, until restored.
-import { expect, test, type Page } from '@playwright/test';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { type Page } from '@playwright/test';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 const kcal = (value: number) => [{ code: 'energy_kcal', value, qualifier: 'reported' }];
 

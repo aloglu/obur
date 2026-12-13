@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { FEATURES_OFF } from '../../playwright.config.ts';
-import { signedInAs } from './fixtures.ts';
+import { expect, signedInAs, test } from './fixtures.ts';
 
 test('without a speech or OCR service, the tiles go, a grey card says so once, and Scan says it is off', async ({
 	page

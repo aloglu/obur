@@ -1,9 +1,9 @@
 // The app in Turkish (docs/design.md, "Interface language"):
 // Today with long Turkish names, a built-in food and a budget with activity, in pictures; every main screen without
 // sideways scrolling; built-in names, dates and decimal commas as the plan says.
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { e2eEnv } from '../../playwright.config.ts';
-import { apiAs, createFood, signedInAs } from './fixtures.ts';
+import { apiAs, createFood, expect, signedInAs, test } from './fixtures.ts';
 
 const ZONE = 'Europe/Istanbul';
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 760;
