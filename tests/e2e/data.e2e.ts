@@ -159,8 +159,9 @@ test('an admin deletes a member, and the deletion is listed by ID only', async (
 		'Not copied yet'
 	);
 	await page.goto('/more');
+	// updates.e2e may have turned on an update notice meanwhile (same database), and "Update available" wins.
 	await expect(page.getByRole('link', { name: /Server/ })).toContainText(
-		'Copy the deleted accounts'
+		/Copy the deleted accounts|Update available/
 	);
 	if (browserName !== 'chromium') return; // Playwright grants clipboard access in Chromium only.
 	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);

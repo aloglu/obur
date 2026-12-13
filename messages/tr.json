@@ -926,7 +926,7 @@
 	"members_deletions_copied": "Liste kopyalandı",
 	"members_deletions_copied_detail": "Yedek parolasıyla birlikte sakla",
 	"members_deletions_to_copy": "Bu listeyi yeniden kopyala",
-	"members_deletions_to_copy_line": "Listeyi son kopyalamandan sonra bir hesap silindi. Listeyi kopyala ve sunucudan uzakta sakladığın kopyanın yerine koy: geri yükleme her girişe ihtiyaç duyar.",
+	"members_deletions_to_copy_line": "Listeyi son kopyalamandan sonra bir hesap silindi. Listeyi kopyala ve sunucudan uzakta sakladığın kopyanın yerine koy: geri yükleme için her giriş gerekir.",
 	"members_backups": "Yedekler",
 	"members_backups_ok": "Yedekler çalışıyor.",
 	"members_backups_never": "Hiç",

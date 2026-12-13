@@ -44,7 +44,7 @@ Nothing about your diary leaves the server, except in these cases:
   brands you log often (to help it spell them). Scan sends each label photo. The provider's own terms then apply to
   that data. Your choice affects only you. Without your own key, Speak and Scan run on the server, and nothing goes
   out.
-- **Reminders**, if you turn them on. They go through your phone's push service (Apple, Google or Mozilla) with a
+- **Reminders**, if you turn them on. They go through your phone's push service (for example Apple, Google, Microsoft or Mozilla) with a
   short, general message.
 - **The off-site backup**, if the operator set one up. It is encrypted before it leaves the server.
 

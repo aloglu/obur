@@ -84,7 +84,7 @@ export const load: LayoutServerLoad = async ({ locals, depends, parent }) => {
 					recipes.count(normal.userId),
 					savedMeals.count(normal.userId),
 					updates.known(normal.userId, normal.role === 'admin').catch(() => null),
-					normal.role === 'admin' ? portability.deletionsToCopy(normal.userId) : 0
+					normal.role === 'admin' ? portability.deletionsToCopy(normal.userId).catch(() => 0) : 0
 				])
 					.then(
 						([

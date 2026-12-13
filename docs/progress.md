@@ -18,8 +18,17 @@ not yet verified.
 
 ## Review follow-up, 2026-12-13 (owner's go, order chosen by Claude): all four steps done, unreleased
 
-Next: the owner turns on GitHub's private vulnerability reporting, and reviews the four commits. Not run: the image
-tests (`docker build`, smoke and upgrade tests) for migrations 0072 and 0073, and a real phone.
+Done: the owner turned on GitHub's private vulnerability reporting. Audit of the five commits (2026-12-13): no
+security or data-loss problem. Fixed after it: the More-row assertion in `data.e2e.ts` also accepts "Update available"
+(updates.e2e runs in parallel on the same database, and that hint wins); the deletions-to-copy count fails to 0
+instead of hiding every More count; the push-service list in `docs/privacy.md` says "for example" and names
+Microsoft; one Turkish line reads more naturally. The owner keeps the one-week answer in `SECURITY.md`.
+
+**For the next release notes (owner's decision):** "Reload obur once after updating." A page opened before the update
+sends no `expect`, so with a personal key Speak and Scan are refused (nothing is sent), and the old page shows a
+general error until it reloads.
+
+Not run: the image tests (`docker build`, smoke and upgrade tests) for migrations 0072 and 0073, and a real phone.
 
 An outside review found four points; the owner agreed to these steps.
 
