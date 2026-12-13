@@ -16,6 +16,20 @@ not yet verified.
      person, in the database, exports and backups.
 - Rejected (owner): picking a loose match when it is the only food found. The risk of a wrong pick is real.
 
+## Review follow-up, 2026-12-13 (owner's go, order chosen by Claude)
+
+An outside review found four points; the owner agreed to these steps.
+
+1. Done: `docs/restore.md` no longer says obur never reopens with deleted accounts without the condition (the list
+   must be current), and tells the operator that after a restore to an older moment removed passkeys and old recovery
+   codes work again, so everyone checks their passkeys and makes new codes. Recorded in the design (provisional;
+   reapplying removals automatically is deferred).
+2. Next: Speak and Scan send the source the sheet shows; the server refuses when the person's choice changed since
+   (owner: refuse and ask to open again, not a new question in the sheet).
+3. Then: a warning on the Server page while an account was deleted after the admin last copied the list.
+4. Then: a "Who can see what" section in the docs only (owner: not in the app's interface; a help item may link to
+   it), and `SECURITY.md`.
+
 ## Sign-in warning flash, 2026-11-26 (owner report and go)
 
 The sign-in page's "This browser doesn't support passkeys." warning came in every server page (the server has no

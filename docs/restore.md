@@ -7,7 +7,9 @@ leave out `docker exec obur`.
 
 A restore takes two steps on purpose. After `obur restore start`, obur says "being restored" until
 `obur restore finish` has signed everyone out, cancelled pending links, deleted again the accounts deleted after the
-backup, and taken a fresh full backup. obur never reopens with restored sessions or deleted accounts.
+backup, and taken a fresh full backup. obur never reopens with restored sessions. It never reopens with deleted
+accounts when you give `finish` the current deleted-accounts list: an account deleted after your last copy of the
+list comes back.
 
 ## What you need, kept off the server
 
@@ -84,7 +86,13 @@ their deletions are applied again after every restore.
    docker exec obur obur backup restore-check
    ```
    Then look at Server → Backups. Everyone signs in again with their passkey: passkeys and recovery codes are
-   unchanged. obur needs a connection, so nothing waits on the phones: entries made while the server was down were
+   as they were at the restored moment.
+
+   **After a restore to an older moment** (not the latest), tell everyone: a passkey removed after that moment
+   works again, and old recovery codes work again. Each person opens Settings → Passkeys and security, removes any
+   passkey they had removed, and chooses **Create new codes**. This matters most for a lost or stolen phone.
+
+   obur needs a connection, so nothing waits on the phones: entries made while the server was down were
    never saved and must be logged again.
 
 5. **Clean up.** Once you are satisfied, delete the folder moved aside in step 2.
