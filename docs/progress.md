@@ -28,7 +28,8 @@ Microsoft; one Turkish line reads more naturally. The owner keeps the one-week a
 sends no `expect`, so with a personal key Speak and Scan are refused (nothing is sent), and the old page shows a
 general error until it reloads.
 
-Not run: the image tests (`docker build`, smoke and upgrade tests) for migrations 0072 and 0073, and a real phone.
+Image tests for migrations 0072 and 0073 (2026-12-13, all passed): `docker build -t obur:test .`, `smoke-test.sh`,
+`upgrade-recent-test.sh` from rc.11, `upgrade-test.sh` from beta.19. Not run: a real phone.
 
 An outside review found four points; the owner agreed to these steps.
 
