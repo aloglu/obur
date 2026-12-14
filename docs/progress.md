@@ -16,6 +16,20 @@ not yet verified.
      person, in the database, exports and backups.
 - Rejected (owner): picking a loose match when it is the only food found. The risk of a wrong pick is real.
 
+**Before 1.0.0 (owner, 2026-12-14): polish the docs for people who run their own server.** These are `README.md`,
+`docs/install/*`, `docs/restore.md`, `docs/privacy.md` and `SECURITY.md`. Nothing changed yet.
+
+1. Change `.prettierignore` to ignore only the internal docs (`design.md`, `progress.md`, `feasibility.md`, `ui.md`
+   and so on). Format the public docs once, so that `npm run lint` keeps them consistent. Now all of `docs/` is
+   ignored: line lengths vary and table columns are not aligned.
+2. Read each file as a first-time server owner would. Tighten the README: shorten the opening paragraph and give
+   the licence notes their own section. Ask the owner whether to add a screenshot. Make `restore.md` easier to
+   follow under stress. Remove wording that reads like development notes.
+3. Check every link and every command against the release.
+
+**Later, after 1.0.0 (owner, 2026-12-14): shorten the internal docs.** `progress.md` (about 2,450 lines) and
+`design.md` have become too long. The owner will choose how; nothing changed yet.
+
 ## Release 1.0.0-rc.12 (2026-12-13, owner's go)
 
 Published 2026-12-13 (prerelease; `latest` stays). The first Publish stopped at the registry ("unknown blob" while
