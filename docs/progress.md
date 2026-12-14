@@ -28,7 +28,16 @@ not yet verified.
 3. Check every link and every command against the release.
 
 **Later, after 1.0.0 (owner, 2026-12-14): shorten the internal docs.** `progress.md` (about 2,450 lines) and
-`design.md` have become too long. The owner will choose how; nothing changed yet.
+`design.md` have become too long. Plan agreed by the owner; start only after the 1.0.0 release:
+
+1. The `v1.0.0` tag in Git is the historical archive. No copy goes into the repository.
+2. Start a new, short `progress.md`: the current state, the work in progress, the next step and open questions,
+   under about 100 lines. Finished work goes in commit messages and release notes. Add this rule to `CLAUDE.md`.
+3. Rewrite `design.md` to describe only how obur works now. Put the decisions that still matter in a new, short
+   `docs/decisions.md`: one line for each, with its date and reason.
+4. Keep `feasibility.md` (the model choices depend on it) and `tr-glossary.md`. Archive or delete
+   `achievement-comparisons.md`, `voice-recordings.md` and `loseit-export.md` after a check that nothing still
+   points to them.
 
 ## Release 1.0.0-rc.12 (2026-12-13, owner's go)
 
