@@ -27,6 +27,12 @@ not yet verified.
    follow under stress. Remove wording that reads like development notes.
 3. Check every link and every command against the release.
 
+**Icons: a ready-made package will replace OpenMoji (owner, 2026-11-28; brought to `main` on 2026-12-14).** The owner
+has not chosen the package; Iconito is the only contender. No work until the owner chooses. See `docs/ui.md`,
+"Replacing OpenMoji". The own icon set was tried on the branch `claude/epic-goodall-bu7rjr` and stopped. That branch
+is deleted; its history is kept under the tag `archive/own-icon-set`. From it, `main` took the doc changes and
+`scripts/food-icons-gaps.ts` (type-check and lint pass on `main`; not run on a real export since 2026-11-28).
+
 **Later, after 1.0.0 (owner, 2026-12-14): shorten the internal docs.** `progress.md` (about 2,450 lines) and
 `design.md` have become too long. Plan agreed by the owner; start only after the 1.0.0 release:
 
