@@ -45,7 +45,15 @@ is deleted; its history is kept under the tag `archive/own-icon-set`. From it, `
    `achievement-comparisons.md`, `voice-recordings.md` and `loseit-export.md` after a check that nothing still
    points to them.
 
-## Node.js 24.24.0 (2026-12-18, owner's go): done, unreleased
+## Release 1.0.0-rc.13 (2026-12-18, owner's go)
+
+Since rc.12: only Node 24.24.0 in the image (next section), plus internal docs and a developer script. No app code,
+migration, command, setting or log line changed, so the AI-agent guide needs no change. `npm audit`: 0 in what
+ships; new in the development tools: semver 7.8.5 (moderate, ESLint only; left, fix is 7.8.6), beside the 4 known
+drizzle-kit/esbuild moderates. The browser suite was not run here first; the release workflow runs it before
+anything is published. Next: check the release run, then the owner updates their server.
+
+## Node.js 24.24.0 (2026-12-18, owner's go): released in rc.13
 
 The image and the release workflow moved from Node 24.22.3 to 24.24.0, for the Node.js security releases of
 2026-12-09 (HTTP/2, TLS and public-key fixes). A quick search found no use of the affected HTTP/2, client-certificate
