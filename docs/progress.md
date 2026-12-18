@@ -51,7 +51,11 @@ Since rc.12: only Node 24.24.0 in the image (next section), plus internal docs a
 migration, command, setting or log line changed, so the AI-agent guide needs no change. `npm audit`: 0 in what
 ships; new in the development tools: semver 7.8.5 (moderate, ESLint only; left, fix is 7.8.6), beside the 4 known
 drizzle-kit/esbuild moderates. The browser suite was not run here first; the release workflow runs it before
-anything is published. Next: check the release run, then the owner updates their server.
+anything is published.
+
+Published 2026-12-18 (prerelease; `latest` stays). Release run green in 32 min: checks (Vitest 1,301), browser tests
+371 passed, 69 skipped, none flaky, three images, Publish. All three images can be pulled; `obur` runs Node 24.24.0.
+Next: the owner updates their server.
 
 ## Node.js 24.24.0 (2026-12-18, owner's go): released in rc.13
 
