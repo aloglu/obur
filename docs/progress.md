@@ -45,6 +45,16 @@ is deleted; its history is kept under the tag `archive/own-icon-set`. From it, `
    `achievement-comparisons.md`, `voice-recordings.md` and `loseit-export.md` after a check that nothing still
    points to them.
 
+## Node.js 24.24.0 (2026-12-18, owner's go): done, unreleased
+
+The image and the release workflow moved from Node 24.22.3 to 24.24.0, for the Node.js security releases of
+2026-12-09 (HTTP/2, TLS and public-key fixes). A quick search found no use of the affected HTTP/2, client-certificate
+or public-key features in obur; not a full audit. The critical `JSON.parse` flaw announced on 2026-12-17 affects
+Node 26 and 27 alpha, not 24. Passed: check, lint, Vitest 1,301, image build (`node -v` in it: 24.24.0), smoke test,
+`upgrade-recent-test.sh` from rc.12. Not run: browser tests and the other image tests (the release workflow runs
+browser, off-site and beta.19 upgrade tests). Next: installations get this with the next release, which the owner
+decides.
+
 ## Release 1.0.0-rc.12 (2026-12-13, owner's go)
 
 Published 2026-12-13 (prerelease; `latest` stays). The first Publish stopped at the registry ("unknown blob" while

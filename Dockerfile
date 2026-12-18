@@ -1,7 +1,7 @@
 # The obur image: the web app, the background worker, PostgreSQL and its encrypted backups in one container
 # (docs/design.md, "Distribution"). Each runs as its own user; the database listens only inside the container.
 # Speak and Scan use the optional obur-speech and obur-labels images.
-FROM node:24.22.3-trixie-slim AS build
+FROM node:24.24.0-trixie-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -16,7 +16,7 @@ RUN DATABASE_URL=postgres://build:build@localhost/build PUBLIC_ORIGIN=https://bu
 # Above: tests, their fixtures and drizzle-kit's schema snapshots stay in Git, not in the image; migrations need only the SQL and the
 # journal (db/migrator.ts).
 
-FROM node:24.22.3-trixie-slim AS node
+FROM node:24.24.0-trixie-slim AS node
 
 FROM postgres:18.7-trixie
 # Where the source and the licences are, next to the image on the registry (2026-11-22 Gemini audit, G30).
