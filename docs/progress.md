@@ -55,7 +55,8 @@ anything is published.
 
 Published 2026-12-18 (prerelease; `latest` stays). Release run green in 32 min: checks (Vitest 1,301), browser tests
 371 passed, 69 skipped, none flaky, three images, Publish. All three images can be pulled; `obur` runs Node 24.24.0.
-Next: the owner updates their server.
+The owner's server was updated to rc.13 the same day, after a backup: all three containers healthy, no migrations
+to apply.
 
 ## Node.js 24.24.0 (2026-12-18, owner's go): released in rc.13
 
@@ -125,7 +126,7 @@ An outside review found four points; the owner agreed to these steps.
    says no other member can see it in the app, instead of "Only you". English and Turkish. help, turkish and
    accessibility browser tests pass.
    GitHub's private vulnerability reporting is off for the repository: the owner turns it on (Settings → Security).
-- Tools (2026-12-13, owner's go): Node 24.24.0 in `~/.local/opt/node` (linked from `~/.local/bin`), the user in the
+- Tools (2026-12-13, owner's go; Node since 2026-12-18 through mise, 24.24.0 here): the user in the
   `docker` group (run Docker commands through `sg docker -c` until a new login). The local `.env` sets
   `COMPOSE_PROJECT_NAME=obur-dev`: the live obur on this server is also a Compose project called `obur`.
 - Full browser suite on this server (2026-12-13, after steps 2 and 3): 363 passed, 69 skipped, 8 failed, all in
