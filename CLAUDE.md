@@ -85,6 +85,7 @@
 
 Verified on 2026-10-25 and 2026-11-07 (Node 24+, npm, Docker). Add commands here only after running them.
 
+- Node version: `.node-version` (read by mise and the release workflow). Change it together with the two `node:` lines in `Dockerfile`.
 - Setup: `cp .env.example .env`, replace every `change-me-*` password (the URLs must match), then `npm install`.
 - Development database (PostgreSQL 18, localhost only, data checksums on): `npm run db:start` / `npm run db:stop`.
 - Roles and ownership, once per database (superuser via `DATABASE_ADMIN_URL`): `npm run db:bootstrap`.

@@ -126,7 +126,8 @@ An outside review found four points; the owner agreed to these steps.
    says no other member can see it in the app, instead of "Only you". English and Turkish. help, turkish and
    accessibility browser tests pass.
    GitHub's private vulnerability reporting is off for the repository: the owner turns it on (Settings → Security).
-- Tools (2026-12-13, owner's go; Node since 2026-12-18 through mise, 24.24.0 here): the user in the
+- Tools (2026-12-13, owner's go; Node since 2026-12-18 through mise, from
+  `.node-version`, which the release workflow reads too; first used there at the next release): the user in the
   `docker` group (run Docker commands through `sg docker -c` until a new login). The local `.env` sets
   `COMPOSE_PROJECT_NAME=obur-dev`: the live obur on this server is also a Compose project called `obur`.
 - Full browser suite on this server (2026-12-13, after steps 2 and 3): 363 passed, 69 skipped, 8 failed, all in
