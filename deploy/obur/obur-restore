@@ -44,7 +44,7 @@ start() {
 		fail "$PGDATA is not empty; use obur restore start, which moves it aside"
 	fi
 	say "restoring into $PGDATA ..."
-	# Waits while the weekly restore check runs; none starts until this restore ends.
+	# Waits while a restore check runs; none starts until this restore ends.
 	obur-backup restore "$@"
 	say "restored"
 }

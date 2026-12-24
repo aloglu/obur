@@ -36,5 +36,6 @@ docker exec obur obur recovery-link "Their name"
 
 ## Check the backups
 
-Server → **Backups** shows when the last backup ran and whether the weekly restore check passed. It warns while
+Server → **Backups** shows when the last backup ran and whether the last restore check passed (weekly,
+and after a restore). It warns while
 there is no off-site copy; see the off-site lines in `.env`.

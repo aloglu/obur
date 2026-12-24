@@ -35,6 +35,9 @@ CHECK_DAY=${OBUR_RESTORE_CHECK_DAY:-7}
 # Set when the off-site repository still needs a full backup of the current history (a restore finished while the
 # store was away): its next backup is full, whatever the day.
 OFFSITE_FULL_NEEDED=$STATUS_DIR/offsite-full-needed
+# Set by `obur restore finish` and `cancel`: the scheduler checks the backups at its next look, not only weekly
+# (2026-12-24 audit: what a restore did to the backups showed up to a week later).
+CHECK_DUE=$STATUS_DIR/restore-check-due
 # A scheduled backup that failed is tried again, for the repositories that failed, after this long, a few times a day.
 RETRY_SECONDS=${OBUR_BACKUP_RETRY_SECONDS:-3600}
 RETRIES_PER_DAY=3
@@ -448,6 +451,7 @@ restore_check_repo() {
 }
 
 # The local copy, then the off-site copy when one is configured: a backup nobody has restored is not yet a backup.
+# With "local", only the local one.
 restore_check() {
 	mkdir -p "$STATUS_DIR"
 	(
@@ -468,7 +472,7 @@ restore_check() {
 		done
 		local ok=true
 		restore_check_repo 1 lastRestoreCheck || ok=false
-		if [[ -n ${PGBACKREST_REPO2_TYPE:-} ]]; then
+		if [[ -n ${PGBACKREST_REPO2_TYPE:-} && ${1:-} != local ]]; then
 			restore_check_repo 2 lastOffsiteRestoreCheck || ok=false
 		fi
 		$ok
@@ -480,7 +484,7 @@ wait_for_check() {
 	mkdir -p "$STATUS_DIR"
 	exec 6>"$CHECK_LOCK"
 	flock -n 6 && return 0
-	log "the weekly restore check is running; waiting for it to end (usually a few minutes) ..."
+	log "a restore check is running; waiting for it to end (usually a few minutes) ..."
 	flock -w 3600 6 || {
 		log "the restore check is still running after an hour; try again later"
 		return 1
@@ -495,7 +499,7 @@ scheduler() {
 		sleep 60
 	done
 	if [[ -n ${PGBACKREST_REPO2_TYPE:-} ]]; then queue_loop $$ & fi
-	log "scheduler started (backups after ${BACKUP_HOUR}:00, restore check on weekday $CHECK_DAY)"
+	log "scheduler started (backups after ${BACKUP_HOUR}:00, restore check on weekday $CHECK_DAY and after a restore)"
 	local retries=0
 	while true; do
 		# A restored database waits for `obur restore finish`, which backs it up itself once sessions are cleared.
@@ -532,7 +536,12 @@ scheduler() {
 				backup "$(scheduled_type)" retry "$failed" || true
 			fi
 		fi
-		if [[ $(date +%u) == "$CHECK_DAY" ]] && ((hour >= BACKUP_HOUR)) && [[ $check_day != "$today" ]]; then
+		if [[ -f $CHECK_DUE ]]; then
+			# Not the off-site copy while it still waits for the restored database's full backup: it would only fail.
+			if [[ -f $OFFSITE_FULL_NEEDED ]]; then restore_check local || true; else restore_check || true; fi
+			# Kept when a new restore began meanwhile, or the container stopped: the check did not run.
+			[[ -f $STATUS_DIR/restore.json ]] || rm -f "$CHECK_DUE"
+		elif [[ $(date +%u) == "$CHECK_DAY" ]] && ((hour >= BACKUP_HOUR)) && [[ $check_day != "$today" ]]; then
 			restore_check || true
 		fi
 		archive_status || true

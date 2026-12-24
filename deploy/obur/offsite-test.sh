@@ -139,6 +139,15 @@ for _ in $(seq 60); do
 done
 docker exec "$name" test ! -f /data/status/restore.json || fail "obur stayed closed after the restore"
 [[ $(status '.lastBackup.repos["1"]') == true ]] || fail "no local full backup after the restore"
+# The check after a restore: the local copy only, as the off-site one still waits for its full backup.
+offsite_check=$(status '.lastOffsiteRestoreCheck')
+for _ in $(seq 60); do
+	docker exec "$name" test -f /data/status/restore-check-due || break
+	sleep 2
+done
+docker exec "$name" test ! -f /data/status/restore-check-due || fail "the check after the restore did not run"
+[[ $(status '.lastRestoreCheck.ok') == true ]] || fail "the check of the local copy after the restore"
+[[ $(status '.lastOffsiteRestoreCheck') == "$offsite_check" ]] || fail "the off-site copy was checked before its full backup"
 docker exec "$name" chmod 700 /offsite
 yesterday=$(date -u -d yesterday +%Y-%m-%dT%H:%M:%SZ)
 docker exec "$name" gosu postgres bash -c "jq --arg y '$yesterday' '.lastScheduledBackupAt = \$y | .lastBackup.at = \$y' \

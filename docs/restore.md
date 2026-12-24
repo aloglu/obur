@@ -57,7 +57,7 @@ their deletions are applied again after every restore.
    `--target-timeline=current`: a restore starts a new branch of history, and PostgreSQL otherwise follows the newest
    branch ("requested timeline … is not a child of this server's history").
 
-   If the weekly restore check is running, the restore first waits for it to end (usually a few minutes) and says
+   If a restore check is running (weekly, and after a restore or a cancel), the restore first waits for it to end (usually a few minutes) and says
    so. Then obur stops, moves the current database aside to `data/postgres-before-restore-<date>` (nothing is deleted),
    restores, and starts again showing "obur is being restored from a backup". If the restore fails, obur stays
    stopped: fix the cause and run it again (what the failed attempt left is cleared first), or run
@@ -92,11 +92,12 @@ their deletions are applied again after every restore.
    reopens anyway after the local backup, says so, and the off-site copy gets its full backup with the next nightly
    backup.
 
-4. **Check.**
+4. **Check.** obur checks the backups by itself within about ten minutes of `finish`, and of `cancel`: Server →
+   Backups shows the time and result of the last restore check. To see it at once:
    ```
    docker exec obur obur backup restore-check
    ```
-   Then look at Server → Backups. Everyone signs in again with their passkey: passkeys and recovery codes are
+   Everyone signs in again with their passkey: passkeys and recovery codes are
    as they were at the restored moment.
 
    **After a restore to an older moment** (not the latest), tell everyone: a passkey removed after that moment

@@ -140,7 +140,7 @@ Read `docker compose logs obur` first; obur's own lines start with `obur:`. Then
   finished, and obur is setting up the restored database before it opens. Nothing was changed. Wait until the app
   opens, then check with the person that another restore is really wanted. If obur does not open, read the log
   (`docker compose logs obur`).
-- **"the weekly restore check is running; waiting for it to end"** (from `obur restore start`): normal; the restore
+- **"a restore check is running; waiting for it to end"** (from `obur restore start`): normal; the restore
   continues by itself when the check ends. Do not interrupt it. After an hour it gives up and says so; run it again.
 - **"the off-site repository could not be set up … is or was the repo encrypted?":** the bucket folder holds another
   installation's backups. Ask the person whether those are still needed; never delete them on your own. Otherwise set

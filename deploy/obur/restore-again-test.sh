@@ -1,7 +1,8 @@
 #!/bin/bash
 # Checks that the backups still serve the live database after a restore that was not kept (2026-12-24 audit): a
 # cancelled restore leaves nothing of its history in either repository, what is written after the cancel is in the
-# next restore, and a restore to a moment the backups never reach can be cancelled or started again.
+# next restore, a restore to a moment the backups never reach can be cancelled or started again, and obur checks the
+# backups by itself after a cancel and a finish.
 #
 # The restored database gets a new timeline, which later restores would follow once it is archived, so each part
 # compares the timelines in the repositories before and after. A folder stands in for the off-site store.
@@ -69,6 +70,14 @@ restored_and_writing() {
 	done
 	fail "the restored database never tried to archive $1"
 }
+# The scheduler's own check after a finish or a cancel ($1: the time before it), of both repositories.
+checked_by_itself() {
+	for _ in $(seq 90); do
+		[[ $(status "[.lastRestoreCheck, .lastOffsiteRestoreCheck] | map(.ok and .at >= \"$1\") | all") == true ]] && return 0
+		sleep 1
+	done
+	fail "no passed restore check by itself $2"
+}
 restore_check() {
 	local out
 	out=$(docker exec "$name" obur backup restore-check 2>&1) || fail "restore check $1: $out"
@@ -94,8 +103,12 @@ before=$(timelines)
 out=$(restore start) || fail "start: $out"
 restored_and_writing "before the cancel"
 has before-cancel || fail "the restored database misses a row archived before the restore"
+since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 out=$(restore cancel) || fail "cancel: $out"
 wait_page 200 "not open after the cancel"
+checked_by_itself "$since" "after a cancel"
+docker exec "$name" test ! -f /data/status/restore-check-due || sleep 6
+docker exec "$name" test ! -f /data/status/restore-check-due || fail "the check after a cancel is still marked as due"
 [[ $(timelines) == "$before" ]] || fail "the cancelled restore left its history in the backups: $(timelines)"
 add after-cancel
 archived
@@ -127,12 +140,14 @@ done
 echo "the latest restore after both, finished: everything is there and the new history is backed up"
 out=$(restore start) || fail "the last start: $out"
 restored_and_writing "before the finish"
+since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 out=$(restore finish --none) || fail "finish: $out"
 wait_page 200 "not open after the finish"
 for row in before-cancel after-cancel after-backup; do
 	has "$row" || fail "the finished restore misses the row '$row'"
 done
 [[ $(timelines) != "$before" ]] || fail "the finished restore's history is not in the backups"
+checked_by_itself "$since" "after a finish"
 add after-finish
 archived
 restore_check "after a finish"

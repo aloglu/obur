@@ -15,6 +15,9 @@ deletion, rewriting the restore scripts (reconsider only if the new tests find a
   misled every later restore, in both repositories), and a restore to a moment the backups never reach can be cancelled
   (obur restarted forever). New `deploy/obur/restore-again-test.sh`, also in the release workflow: fails on rc.13,
   passes now. Smoke, off-site and off-site restore tests pass.
+- After `finish` and `cancel`, obur runs the restore check by itself within about ten minutes, not only weekly. All
+  image tests pass on this code: smoke, off-site outage, off-site restore, interruption (20 rounds), restore again,
+  upgrade from beta.19 and from rc.13.
 - **Until this is on the owner's server: no `obur restore cancel` there** (docs/restore.md, step 2, has the way out).
 
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)

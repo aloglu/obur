@@ -41,6 +41,12 @@ restore_lock() {
 	restore_migrate_marks
 }
 
+# The backup scheduler checks the backups when obur is open again (obur-backup, CHECK_DUE).
+check_backups_soon() {
+	touch "$OBUR_STATUS_DIR/restore-check-due"
+	sync "$OBUR_STATUS_DIR"
+}
+
 stop_for_restore() {
 	echo "obur: stopping obur for the restore ..."
 	hold_obur || {
@@ -143,8 +149,9 @@ restore_finish() {
 	aside=$(restore_field aside)
 	# Not cleared here: obur-init stops the web app, sets up the restored database's roles and upgrades it, and only
 	# then clears the step and reopens, so no request reaches it before (2026-11-23 verification of G23).
+	check_backups_soon
 	restore_set reopening
-	echo "obur: obur reopens in a few seconds. Then check Server → Backups, and run: obur backup restore-check"
+	echo "obur: obur reopens in a few seconds, and checks the new backups within about ten minutes: Server → Backups shows the result"
 	[[ -z $aside || ! -d $aside ]] || echo "obur: the database from before the restore stays at $aside until you delete it"
 }
 
@@ -168,6 +175,7 @@ restore_cancel() {
 	fi
 	restore_set cancelling
 	checkpoint cancel-started
+	[[ -z $aside ]] || check_backups_soon
 	if [[ -n $aside && -d $aside ]]; then
 		rm -rf "$PGDATA"
 		checkpoint cancel-cleared
