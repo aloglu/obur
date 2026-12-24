@@ -117,6 +117,12 @@ mistaken for a new installation. To really start a new, empty database, move the
 
 ## Rehearsals
 
+To rehearse on a separate copy while the real obur runs, give the copy an off-site key that can only read (R2: "Object
+Read only"), and check that it is refused a write. `finish` takes a new backup and expires old ones: with the real key,
+the copy would do that to your real backups. After `restore start`, wait until the log says "archive recovery
+complete", then disconnect the copy from its network (`docker network disconnect bridge <container>`) and only then run
+`finish`, so that it sends nobody a reminder.
+
 Restores before 2026-11-07 ran on the earlier layout (separate database, web and worker containers) with the same
 backup tooling.
 
@@ -126,3 +132,4 @@ backup tooling.
 | 2026-10-29 | Owner's Unraid, real data | Weekly restore check (backup plus archived WAL into a throwaway copy): recovered past its target, all tables read. A full restore of the live stack has not been rehearsed there. |
 | 2026-11-07 | Owner's Unraid, real data (pre-release check) | Restore check from the local repository and from the off-site R2 copy: each restored the latest backup plus archived WAL into a throwaway copy, replayed past the position taken at the start (local B/A606AD30 → B/A7000028; R2 B/A7000E10 → B/A8000028) and read all 47 tables, 20,017 rows. A full restore of the live stack (start and finish) has still only been rehearsed on the desktop. |
 | 2026-11-07 | Owner's Unraid, real data (pre-release rehearsal, run by the owner) | Full live-stack restore to the latest moment: a backup at 20:11, then a marker (one glass of water) and a wait past the archive timeout; the live data folder moved aside, `obur-restore start` from the local repository, then the database replayed archived WAL B4–B8 past the backup and switched to timeline 2. The app said "obur is being restored from a backup" until `finish`; after it everyone signed in again with their passkey, the marker was there, and fresh full backups of the new history were taken to both repositories (20:31 local, 20:32 R2). The restore check passed. |
+| 2026-12-24 | A new, empty copy of obur in its own folder on the owner's server, real data (rc.13 data, unreleased code after rc.13) | Full restore from the off-site R2 copy alone (`--repo=2`), with a key that could only read. The empty copy refused to start a new database. The restored database ended 57 seconds before `restore start`; it was open again 2 minutes 43 seconds after it (21 seconds to fetch the backup, about 95 to replay the archived changes, the rest `finish`). Every table was read, `pg_amcheck` found no damage, deleted accounts stayed deleted, everyone was signed out, and the restore check of its new local backup passed. The network was cut before `finish`, so nothing could reach the real backups or anyone's phone. Not covered: signing in with a passkey (another address) and bringing back `data/secrets`. |

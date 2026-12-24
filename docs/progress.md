@@ -35,7 +35,11 @@ deletion, rewriting the restore scripts (reconsider only if the new tests find a
     entries: `client/api.ts`, `client/save-problem.ts`).
   - Left as it is: a copied or saved meal whose answer was lost, while another device changed the source in the same
     moment, is there although the retry is refused. It takes both at once, and the entries show on the day.
-- Next: step 4, a full off-site restore on a spare machine (with the owner). A release needs the owner's go.
+- Step 4 done: the owner's real data restored from the off-site copy alone into a separate, empty copy of obur, with a
+  read-only key and the network cut before `finish` (docs/restore.md, "Rehearsals"). 57 seconds of changes missing at
+  most, open after 2 minutes 43 seconds, no damage. Not covered: passkey sign-in and `data/secrets`.
+  `obur help` no longer prints a line of its own code.
+- Next: a release candidate with these fixes (needs the owner's go), then steps 5 and 6.
 - **Until this is on the owner's server: no `obur restore cancel` there** (docs/restore.md, step 2, has the way out).
 
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)
