@@ -9,6 +9,7 @@
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import { showToast } from '#lib/client/toast.svelte.ts';
 	import { kcal } from '#lib/shared/format.ts';
 	import { budgetForDay, maxRate } from '#lib/shared/goals.ts';
@@ -57,8 +58,8 @@
 			editing = false;
 			showToast({ message: m.profile_settings_saved(), detail: m.profile_settings_saved_detail() });
 			return true;
-		} catch {
-			problem = m.error_generic();
+		} catch (e) {
+			problem = saveProblem(e);
 			return false;
 		} finally {
 			busy = false;

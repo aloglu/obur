@@ -20,8 +20,17 @@ export class NoConnection extends ApiError {
 	}
 }
 
-/** A new record waits this long for the server: a slow connection still saves (it used to be queued after 3 s). */
+/** A save waits this long for the server: a slow connection still saves (it used to be queued after 3 s). */
 export const SAVE_TIMEOUT_MS = 10_000;
+/** The few calls that can rightly take longer: deleting an account, or a provider checking an AI key. */
+export const LONG_TIMEOUT_MS = 60_000;
+/**
+ * Every change is a save, edits too: without a limit, an edit on a connection that hangs kept its sheet busy until
+ * the browser gave up, a minute or more (2026-12-24 failure tests). Sign-in steps are left alone: one that arrived
+ * can't be sent again.
+ */
+const timeLimit = (method: string, path: string) =>
+	method === 'GET' || path.startsWith('/api/v1/auth/') ? 0 : SAVE_TIMEOUT_MS;
 /** After a request found no connection, background work waits this long before asking the server again. */
 const UNREACHABLE_HOLD_MS = 60_000;
 let unreachableUntil = 0;
@@ -48,8 +57,8 @@ export async function api<T = unknown>(
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
 	path: string,
 	body?: unknown,
-	/** Gives up after this long with NoConnection; without it, waits as long as the browser does. */
-	timeoutMs?: number
+	/** Gives up after this long with NoConnection. 0: waits as long as the browser does. */
+	timeoutMs = timeLimit(method, path)
 ): Promise<T> {
 	let response: Response;
 	try {

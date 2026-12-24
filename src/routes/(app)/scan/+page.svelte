@@ -10,6 +10,7 @@
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api, ApiError } from '#lib/client/api.ts';
+	import { saveProblem as problemOf } from '#lib/client/save-problem.ts';
 	import { logFoodHref, scanSheetHref } from '#lib/client/links.ts';
 	import { proposalFood, takeOver, type ScanResult } from '#lib/client/scan-result.svelte.ts';
 	import { showToast } from '#lib/client/toast.svelte.ts';
@@ -79,7 +80,7 @@
 			saveProblem =
 				e instanceof ApiError && e.code === 'energy_required'
 					? m.food_energy_required()
-					: m.error_generic();
+					: problemOf(e);
 		} finally {
 			busy = false;
 		}

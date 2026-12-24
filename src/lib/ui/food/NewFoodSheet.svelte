@@ -3,6 +3,7 @@
 	// top, starting from the name that was said. Saving hands the new food back; nothing else in the sheet below changes.
 	import { m } from '#lib/paraglide/messages.js';
 	import { api, ApiError } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import type { FoodInput } from '#lib/shared/food-input.ts';
 	import type { FoodSearchResult } from '#lib/shared/food-types.ts';
 	import Notice from '../Notice.svelte';
@@ -35,7 +36,7 @@
 			problem =
 				e instanceof ApiError && e.code === 'energy_required'
 					? m.food_energy_required()
-					: m.error_generic();
+					: saveProblem(e);
 		} finally {
 			busy = false;
 		}

@@ -10,6 +10,7 @@
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api, ApiError } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import { foodsSavedHref } from '#lib/client/links.ts';
 	import { proposalFood, type ScanResult } from '#lib/client/scan-result.svelte.ts';
 	import { showToast } from '#lib/client/toast.svelte.ts';
@@ -88,7 +89,7 @@
 			problem =
 				e instanceof ApiError && e.code === 'energy_required'
 					? m.food_energy_required()
-					: m.error_generic();
+					: saveProblem(e);
 		} finally {
 			busy = false;
 		}

@@ -7,6 +7,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import { bulkFoods } from '#lib/client/food-bulk.ts';
 	import { showToast } from '#lib/client/toast.svelte.ts';
 	import { dayTitle, entryName, kcal, mealName } from '#lib/shared/format.ts';
@@ -174,11 +175,11 @@
 					await invalidateAll();
 				}
 			});
-		} catch {
+		} catch (e) {
 			// Without a connection the refresh fails too; the person still hears that it didn't work (Review.md audit,
 			// 2.9).
 			await invalidateAll().catch(() => {});
-			showToast({ message: m.error_generic() });
+			showToast({ message: saveProblem(e) });
 		} finally {
 			busy = false;
 		}

@@ -277,11 +277,48 @@ test.describe('a save whose answer was lost counts once when tapped again (2026-
 		const sheet = page.getByRole('dialog', { name: 'Copy 1 entry' });
 		await choose(sheet, 'Meal', 'Snacks');
 		await sheet.getByRole('button', { name: 'Copy to Snacks' }).click();
-		await expect(page.getByRole('status')).toContainText('changed on another device');
+		await expect(page.getByRole('status')).toContainText("Couldn't save");
 		await sheet.getByRole('button', { name: 'Copy to Snacks' }).click();
 		await expect(page.getByRole('status')).toContainText('Copied 1 entry');
 		expect(await rowCount('diary_entries', userId)).toBe(2);
 	});
+});
+
+test('an edit gives up on a connection that hangs, says so, and saves when tapped again (2026-12-24)', async ({
+	page
+}, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop-chromium', 'needs Chromium request routing');
+	await signedInAs(page, 'Selin');
+	await page.goto('/');
+	await apiAs(page, 'POST', '/api/v1/diary/entries', {
+		kind: 'quick',
+		date: await today(page),
+		meal: 'snacks',
+		zone: 'Europe/Istanbul',
+		kcal: 210,
+		description: 'Simit'
+	});
+	await ready(page);
+	// The first try is never answered, as on a phone whose connection died without the phone noticing.
+	let tries = 0;
+	await page.context().route('**/api/v1/diary/entries/*', async (route) => {
+		if (route.request().method() === 'PATCH' && tries++ === 0) return;
+		await route.continue();
+	});
+	const snacks = page.getByRole('region', { name: 'Snacks' });
+	await snacks.getByRole('button', { name: /Simit/ }).click();
+	const sheet = page.getByRole('dialog');
+	await sheet.getByLabel('Calories (kcal)').fill('333');
+	const save = sheet.getByRole('button', { name: 'Save changes' });
+	await save.click();
+	await expect(sheet.getByRole('alert')).toContainText(
+		"Couldn't save. Check your connection and try again.",
+		{ timeout: 12_000 }
+	);
+	await expect(sheet.getByLabel('Calories (kcal)')).toHaveValue('333');
+	await save.click();
+	await expect(sheet).toBeHidden();
+	await expect(snacks).toContainText('333');
 });
 
 test('a day note that can’t be saved says so and goes with the next change', async ({

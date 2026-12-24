@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api, ApiError } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import { showToast } from '#lib/client/toast.svelte.ts';
 	import { ACCOUNT_DATA } from '#lib/shared/account-data.ts';
 	import type { FoodInput } from '#lib/shared/food-input.ts';
@@ -32,7 +33,7 @@
 					? m.food_conflict()
 					: e instanceof ApiError && e.code === 'energy_required'
 						? m.food_energy_required()
-						: m.error_generic();
+						: saveProblem(e);
 		} finally {
 			busy = false;
 		}

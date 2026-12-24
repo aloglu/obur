@@ -7,6 +7,7 @@
 	import { untrack } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api, ApiError } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import type { BodyReading } from '#lib/shared/body-types.ts';
 	import { dayTitle, kcal } from '#lib/shared/format.ts';
 	import { parseDecimal } from '#lib/shared/numbers.ts';
@@ -69,7 +70,7 @@
 			problem =
 				e instanceof ApiError && (e.status === 409 || e.status === 404)
 					? m.readings_changed()
-					: m.error_generic();
+					: saveProblem(e);
 		} finally {
 			busy = false;
 		}

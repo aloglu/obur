@@ -11,6 +11,7 @@
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api, ApiError } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import { deviceZone, savePreferences } from '#lib/client/prefs.ts';
 	import { showToast } from '#lib/client/toast.svelte.ts';
 	import { kcal } from '#lib/shared/format.ts';
@@ -294,8 +295,8 @@
 			if (saved.outcome.kind === 'ended')
 				showToast({ message: m.onb_budget_ended(), detail: m.onb_budget_ended_detail() });
 			go(2);
-		} catch {
-			problem = m.error_generic();
+		} catch (e) {
+			problem = saveProblem(e);
 		} finally {
 			busy = false;
 		}
@@ -313,7 +314,7 @@
 			problem =
 				e instanceof ApiError && e.code === 'weight_required'
 					? m.onb_weight_needed()
-					: m.error_generic();
+					: saveProblem(e);
 		} finally {
 			busy = false;
 		}

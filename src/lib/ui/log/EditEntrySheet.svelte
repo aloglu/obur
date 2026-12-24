@@ -6,6 +6,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api, ApiError } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import { householdMeasures } from '#lib/client/measures.ts';
 	import { addDays, snapshotNutrients } from '#lib/shared/diary-rules.ts';
 	import { MEALS, type DiaryEntry, type Meal } from '#lib/shared/diary-types.ts';
@@ -87,7 +88,7 @@
 			);
 		} catch (e) {
 			if (e instanceof ApiError && (e.code === 'conflict' || e.code === 'not_found')) onconflict();
-			else problem = m.error_generic();
+			else problem = saveProblem(e);
 		} finally {
 			busy = false;
 		}
@@ -131,8 +132,8 @@
 			ondeleted(
 				await api<DiaryEntry>('POST', `/api/v1/diary/entries/${start.id}?action=delete`, {})
 			);
-		} catch {
-			problem = m.error_generic();
+		} catch (e) {
+			problem = saveProblem(e);
 		} finally {
 			busy = false;
 		}

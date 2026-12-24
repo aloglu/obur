@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { api, ApiError } from '#lib/client/api.ts';
+	import { api, ApiError, LONG_TIMEOUT_MS } from '#lib/client/api.ts';
 	import { waterUnit as personWaterUnit, weightUnit as personUnit } from '#lib/client/units.ts';
 	import { waterSymbol, type WaterUnit } from '#lib/shared/body-units.ts';
 	import { accountHeaders, wrongAccount } from '#lib/client/account.ts';
@@ -322,7 +322,7 @@
 		run(
 			() =>
 				withRecentAuth(async () => {
-					await api('DELETE', '/api/v1/account', {});
+					await api('DELETE', '/api/v1/account', {}, LONG_TIMEOUT_MS);
 					dismissToast();
 					navigator.serviceWorker?.controller?.postMessage({ type: 'obur:signed-out' });
 					confirming = false;

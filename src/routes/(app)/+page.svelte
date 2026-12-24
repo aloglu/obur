@@ -6,7 +6,8 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { m } from '#lib/paraglide/messages.js';
-	import { api } from '#lib/client/api.ts';
+	import { api, NoConnection } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import { closeInlineOnOutsideTap } from '#lib/client/inline-field.svelte.ts';
 	import { dayHref, logHref } from '#lib/client/links.ts';
 	import { deviceZone } from '#lib/client/prefs.ts';
@@ -44,8 +45,8 @@
 			await api('POST', '/api/v1/targets', { mode: 'none', effectiveFrom: data.today });
 			await invalidateAll();
 			showToast({ message: m.welcome_skipped(), detail: m.welcome_skipped_detail() });
-		} catch {
-			showToast({ message: m.error_generic() });
+		} catch (e) {
+			showToast({ message: saveProblem(e) });
 		} finally {
 			skipping = false;
 		}
@@ -155,8 +156,10 @@
 		bulkBusy = true;
 		try {
 			await action();
-		} catch {
-			// Changed meanwhile, deleted elsewhere, or no connection: show the day as it is now.
+		} catch (e) {
+			// Not reached: what was chosen stays, to try again.
+			if (e instanceof NoConnection) return showToast({ message: saveProblem(e) });
+			// Changed meanwhile or deleted elsewhere: show the day as it is now.
 			showToast({ message: m.toast_conflict() });
 			await invalidateAll();
 		} finally {
@@ -288,9 +291,9 @@
 		try {
 			await api('PUT', `/api/v1/diary/days/${data.date}`, { complete: !data.complete });
 			await invalidateAll();
-		} catch {
+		} catch (e) {
 			// No connection or refused: the day stays as it was, and says so.
-			showToast({ message: m.error_generic() });
+			showToast({ message: saveProblem(e) });
 		} finally {
 			completing = false;
 		}

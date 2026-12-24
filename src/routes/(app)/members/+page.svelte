@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import { api } from '#lib/client/api.ts';
+	import { api, LONG_TIMEOUT_MS } from '#lib/client/api.ts';
 	import { describeError, withRecentAuth } from '#lib/client/passkeys.ts';
 	import { showToast } from '#lib/client/toast.svelte.ts';
 	import { shortDate } from '#lib/shared/format.ts';
@@ -66,7 +66,7 @@
 
 	const deleteMember = (member: Member) =>
 		run(async () => {
-			await api('DELETE', '/api/v1/admin/members', { id: member.id });
+			await api('DELETE', '/api/v1/admin/members', { id: member.id }, LONG_TIMEOUT_MS);
 			deleting = null;
 		});
 

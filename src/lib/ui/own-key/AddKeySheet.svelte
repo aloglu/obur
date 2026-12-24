@@ -3,7 +3,7 @@
 	// Check and save, which asks the company once. A key that doesn't work is never saved.
 	import { untrack } from 'svelte';
 	import { m } from '#lib/paraglide/messages.js';
-	import { api, ApiError } from '#lib/client/api.ts';
+	import { api, ApiError, LONG_TIMEOUT_MS } from '#lib/client/api.ts';
 	import { describeError, withRecentAuth } from '#lib/client/passkeys.ts';
 	import {
 		PROVIDER_NAME,
@@ -41,10 +41,12 @@
 		checking = true;
 		try {
 			const { keys } = await withRecentAuth(() =>
-				api<{ keys: KeySummary[] }>('POST', '/api/v1/remote-models/keys', {
-					provider,
-					key: trimmed
-				})
+				api<{ keys: KeySummary[] }>(
+					'POST',
+					'/api/v1/remote-models/keys',
+					{ provider, key: trimmed },
+					LONG_TIMEOUT_MS
+				)
 			);
 			key = '';
 			onsaved(keys, provider);

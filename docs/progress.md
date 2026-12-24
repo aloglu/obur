@@ -2,7 +2,7 @@
 
 Resumable status for obur. Update before each commit. Design: `docs/design.md`; working rules: `CLAUDE.md`.
 
-## Audit fixes, 2026-12-24 (owner's go), on the branch `restore-fixes`, unreleased
+## Audit fixes, 2026-12-24 (owner's go), unreleased
 
 The owner asked for a code audit: no fault found in the app's own code; two in the restore commands, both reproduced
 with rc.13. Order agreed with the owner: 1 and 2 now; then 3 deliberate failure tests in the app (connection lost
@@ -22,7 +22,20 @@ deletion, rewriting the restore scripts (reconsider only if the new tests find a
   yesterday?" for the confirmation (`toastOf` in `tests/e2e/fixtures.ts`).
   Full browser suite with a night-time clock (`TZ=America/Mexico_City`, 02:20-02:38 there): 371 passed, 69 skipped,
   none failed. Type check and lint pass. The Vitest suite was not run again (no app code changed since it passed).
-- Next: merge the branch, then step 3 (deliberate failure tests). A release needs the owner's go.
+- Merged into `main` and pushed (owner's go, 2026-12-24).
+- Step 3 done, against a throwaway container with the new image (scripts not committed):
+  - A 21,500-row import cut off 12 times (connection dropped; web app, database or container killed; early, middle,
+    late): always all or nothing, and importing again worked each time.
+  - Six devices on one account for 40 s at a time, answers lost at random, with imports and exports meanwhile, and the
+    database and container killed: no acknowledged entry, reading or edit was lost, and an export of the result
+    imported whole.
+  - Found and fixed: two bulk actions at once on the same entries in different orders could deadlock, and one was
+    refused with an error (nothing lost); an edit on a connection that hangs kept its sheet busy without limit, and
+    failed edits said "Something went wrong" (now 10 seconds and "Couldn't save. Check your connection…", as for new
+    entries: `client/api.ts`, `client/save-problem.ts`).
+  - Left as it is: a copied or saved meal whose answer was lost, while another device changed the source in the same
+    moment, is there although the retry is refused. It takes both at once, and the entries show on the day.
+- Next: step 4, a full off-site restore on a spare machine (with the owner). A release needs the owner's go.
 - **Until this is on the owner's server: no `obur restore cancel` there** (docs/restore.md, step 2, has the way out).
 
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)

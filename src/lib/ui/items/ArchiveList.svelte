@@ -25,6 +25,7 @@
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/paraglide/messages.js';
 	import { api } from '#lib/client/api.ts';
+	import { saveProblem } from '#lib/client/save-problem.ts';
 	import { bulkFoods } from '#lib/client/food-bulk.ts';
 	import { showToast } from '#lib/client/toast.svelte.ts';
 	import { ACCOUNT_DATA } from '#lib/shared/account-data.ts';
@@ -173,9 +174,9 @@
 					void invalidate(ACCOUNT_DATA);
 				}
 			});
-		} catch {
+		} catch (e) {
 			await reload().catch(() => {});
-			showToast({ message: m.error_generic() });
+			showToast({ message: saveProblem(e) });
 		} finally {
 			busy = false;
 		}
