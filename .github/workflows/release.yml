@@ -3,17 +3,24 @@
 # Nothing is published unless the checks, the browser tests and every image's tests pass (obur: smoke, off-site
 # outage and restore, restore interrupted at every step, restored again after a cancel, upgrade and restore from beta.19 and from the last release;
 # add-ons: one input each; each image in its own job). A test release
-# (v1.0.0-beta.1) is published under its own version only, never as `latest`. Pushes to branches run nothing. Run it
+# (v1.0.0-beta.1) is published under its own version only, never as `latest`. A push to main runs the checks
+# and the browser tests, and publishes nothing. Run it
 # by hand (Actions → Release → Run workflow), on a branch or a tag, to build and test without publishing.
 name: Release
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ['v*']
 
 permissions:
   contents: read
+
+# A newer push to main stops the tests of the one before it. Tags and runs by hand always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && 'main' || github.run_id }}
+  cancel-in-progress: true
 
 env:
   REGISTRY: ghcr.io/${{ github.repository_owner }}
@@ -99,6 +106,7 @@ jobs:
     # Build and test only: no job but Publish can write to the registry (2026-11-20 audit, R03).
     name: Image ${{ matrix.image }}
     needs: [checks, e2e]
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:
       contents: read

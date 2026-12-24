@@ -2,6 +2,12 @@
 
 Resumable status for obur. Update before each commit. Design: `docs/design.md`; working rules: `CLAUDE.md`.
 
+## Tests on every push to main (2026-12-24, owner's go)
+
+`release.yml` also runs the checks and the browser tests on a push to `main`. The images are built, tested and
+published only for a `v*` tag; a run by hand builds and tests them. It replaces "never on every push": the repository
+is public, so the runs are free. `main` cannot be force-pushed or deleted on GitHub (ruleset "Protect main").
+
 ## Release 1.0.0-rc.14 (2026-12-24, owner's go)
 
 Since rc.13: the restore fixes, the restore check after `finish` and `cancel`, the bulk-action deadlock and the
