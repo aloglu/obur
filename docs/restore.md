@@ -63,6 +63,16 @@ their deletions are applied again after every restore.
    stopped: fix the cause and run it again (what the failed attempt left is cleared first), or run
    `obur restore cancel` to go back to how it was: the old database, or none if there was none.
 
+   If the backups never reach the moment you asked for (a `--target` after the last archived change), the restored
+   database stops itself, sometimes only after `restore start` said "restored". obur restarts once and waits, saying
+   "the restored database can't run": run `obur restore start` again with another moment, or `obur restore cancel`.
+
+   Until `finish`, nothing of the restored database goes to the backups, so a cancelled restore leaves no trace in
+   them. PostgreSQL's "archive command failed" lines in the log are normal meanwhile. **Versions up to 1.0.0-rc.13**
+   did archive it: after a cancel there, a later restore could miss what was written after the cancel, or fail. If
+   you cancelled a restore with one of them and a restore check fails since, the backups still hold everything: add
+   `--target-timeline=current` to the next restore, and its `finish` puts the backups right.
+
    If a restore command is interrupted (the container stops, the connection drops), nothing is lost: obur records
    each step on disk before it takes it, and stays stopped after a restart, saying "waiting: a restore stopped at
    …". Run the same command again to complete it, or `obur restore cancel` to go back. Once `finish` has begun, the

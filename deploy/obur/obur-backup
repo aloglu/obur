@@ -115,8 +115,17 @@ first_queued() { queued | awk 'NR == 1'; }
 # succeeds, so failing here because the off-site store is away would stop WAL reaching the local repository too
 # (it did, before 1.0.0-beta.10). A file the off-site store does not take is queued instead; so is every file while
 # others wait, without trying the store again each time.
+#
+# While a restore can still be cancelled (step `restored`) nothing is archived, and PostgreSQL keeps its WAL until
+# `restore finish`. A restored database starts a new history (timeline), and every later restore follows the newest one
+# in the repository: after a cancel, that was the abandoned one, so what was written afterwards was missing from later
+# restores (2026-12-24 audit).
 archive_push() {
 	local wal=$1 file name
+	if [[ $(jq -r '.step // ""' "$STATUS_DIR/restore.json" 2>/dev/null) == restored ]]; then
+		log "WAL file $(basename "$wal") waits until the restore is finished or cancelled (this is normal)"
+		return 1
+	fi
 	local_only archive-push "$wal" || return 1
 	[[ -n ${PGBACKREST_REPO2_TYPE:-} ]] || return 0
 	name=$(basename "$wal")

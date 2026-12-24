@@ -81,7 +81,15 @@ stop_all() {
 	pg_pid=''
 }
 
+# A restored database that cannot run, usually because the backups never reach the moment asked for (PostgreSQL then
+# stops itself, at its start or once it has replayed everything): back to `restoring`, so that after the restart obur
+# waits for another `restore start` or a `restore cancel` instead of failing again and again, with no command able to
+# get in (2026-12-24 audit). Only while it can still be cancelled: nothing is written to it before `restore finish`.
 fatal() {
+	if ((!stopping)) && [[ -n $pg_pid && $(restore_step) == restored ]] && ! alive "$pg_pid"; then
+		log "the restored database can't run (PostgreSQL's reason is above): choose another moment with 'obur restore start', or go back with 'obur restore cancel'"
+		restore_set restoring
+	fi
 	log "$*; stopping"
 	stop_all
 	exit 1

@@ -131,6 +131,11 @@ Read `docker compose logs obur` first; obur's own lines start with `obur:`. Then
   runs on the half-restored folder. Ask the person whether to complete it (`obur restore start` again, with the same
   options) or go back (`obur restore cancel`). At step `finishing`, only `obur restore finish` (with the same list)
   is allowed.
+- **"the restored database can't run"** (log, during a restore): usually the backups never reach the moment asked for;
+  PostgreSQL's reason is just above. The database from before is safe. Ask the person whether to restore to another
+  moment (`obur restore start` again) or go back (`obur restore cancel`).
+- **"WAL file … waits until the restore is finished or cancelled"** and **"archive command failed"** (log, during a
+  restore): normal. Nothing goes to the backups until the restore is finished.
 - **"the last restore is finished and obur is still reopening"** (from `obur restore start`): a restore just
   finished, and obur is setting up the restored database before it opens. Nothing was changed. Wait until the app
   opens, then check with the person that another restore is really wanted. If obur does not open, read the log

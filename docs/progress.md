@@ -2,6 +2,21 @@
 
 Resumable status for obur. Update before each commit. Design: `docs/design.md`; working rules: `CLAUDE.md`.
 
+## Audit fixes, 2026-12-24 (owner's go), on the branch `restore-fixes`, unreleased
+
+The owner asked for a code audit: no fault found in the app's own code; two in the restore commands, both reproduced
+with rc.13. Order agreed with the owner: 1 and 2 now; then 3 deliberate failure tests in the app (connection lost
+mid-save, restart during an import, two devices at once); 4 a full off-site restore on a spare machine; 5 why saving a
+food takes about a second, if the owner notices it on the phone; 6 about a month of daily use without a problem that
+affects data, then 1.0.0. No deadline (owner). Deliberately left alone: splitting the import functions, moving account
+deletion, rewriting the restore scripts (reconsider only if the new tests find another serious fault there).
+
+- Restore fixes done: nothing is archived while a restore can still be cancelled (a cancelled restore's timeline
+  misled every later restore, in both repositories), and a restore to a moment the backups never reach can be cancelled
+  (obur restarted forever). New `deploy/obur/restore-again-test.sh`, also in the release workflow: fails on rc.13,
+  passes now. Smoke, off-site and off-site restore tests pass.
+- **Until this is on the owner's server: no `obur restore cancel` there** (docs/restore.md, step 2, has the way out).
+
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)
 
 **Investigate: "Type it" suggests the right food but does not pick it.** The owner saw this with several foods. It is
