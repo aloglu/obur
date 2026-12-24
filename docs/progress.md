@@ -2,7 +2,13 @@
 
 Resumable status for obur. Update before each commit. Design: `docs/design.md`; working rules: `CLAUDE.md`.
 
-## Audit fixes, 2026-12-24 (owner's go), unreleased
+## Release 1.0.0-rc.14 (2026-12-24, owner's go)
+
+Since rc.13: the restore fixes, the restore check after `finish` and `cancel`, the bulk-action deadlock and the
+10-second limit on edits (next section). No migration, setting or new command; every command, setting and log line in
+the AI-agent guide was compared with the code. Next: check the release run, then the owner updates their server.
+
+## Audit fixes, 2026-12-24 (owner's go), released in rc.14
 
 The owner asked for a code audit: no fault found in the app's own code; two in the restore commands, both reproduced
 with rc.13. Order agreed with the owner: 1 and 2 now; then 3 deliberate failure tests in the app (connection lost
@@ -41,7 +47,7 @@ deletion, rewriting the restore scripts (reconsider only if the new tests find a
   `obur help` no longer prints a line of its own code.
 - Full test run on GitHub passed at `225696a` (checks, browser tests, all three images; nothing published). Only the
   `obur help` line and docs changed after it.
-- Next: a release candidate with these fixes (needs the owner's go), then steps 5 and 6.
+- Next: rc.14 on the owner's server, then steps 5 and 6.
 - **Until this is on the owner's server: no `obur restore cancel` there** (docs/restore.md, step 2, has the way out).
 
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)
