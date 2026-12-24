@@ -18,6 +18,11 @@ deletion, rewriting the restore scripts (reconsider only if the new tests find a
 - After `finish` and `cancel`, obur runs the restore check by itself within about ten minutes, not only weekly. All
   image tests pass on this code: smoke, off-site outage, off-site restore, interruption (20 rounds), restore again,
   upgrade from beta.19 and from rc.13.
+- Browser tests no longer fail between 00:00 and 04:00 UTC: two of them took the food sheet's "Did you mean
+  yesterday?" for the confirmation (`toastOf` in `tests/e2e/fixtures.ts`).
+  Full browser suite with a night-time clock (`TZ=America/Mexico_City`, 02:20-02:38 there): 371 passed, 69 skipped,
+  none failed. Type check and lint pass. The Vitest suite was not run again (no app code changed since it passed).
+- Next: merge the branch, then step 3 (deliberate failure tests). A release needs the owner's go.
 - **Until this is on the owner's server: no `obur restore cancel` there** (docs/restore.md, step 2, has the way out).
 
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)

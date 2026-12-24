@@ -158,6 +158,12 @@ export async function choose(
 	await scope.getByRole('option', { name: option, exact: typeof option === 'string' }).click();
 }
 
+/**
+ * The confirmation at the bottom of the screen. Not `getByRole('status')` alone after logging from a food's sheet:
+ * between midnight and 4:00 the sheet's "Did you mean yesterday?" has that role too, until the sheet has closed.
+ */
+export const toastOf = (page: Page): Locator => page.getByRole('status').locator('.toast');
+
 /** Calories alone are one tap from a search that finds nothing (docs/ui.md, "Logging"). */
 export async function openCaloriesOnly(page: Page): Promise<void> {
 	await page.getByRole('searchbox').fill('zzzz');

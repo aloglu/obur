@@ -1,5 +1,5 @@
 import { SPEECH_STUB } from '../../playwright.config.ts';
-import { createFood, expect, signedInAs, test } from './fixtures.ts';
+import { createFood, expect, signedInAs, test, toastOf } from './fixtures.ts';
 
 // Chromium's and Firefox's fake microphones (set up in playwright.config.ts); WebKit in Playwright has none, so these
 // run in desktop Chromium and Firefox. The iPhone was checked by hand (2026-11-23, spikes/speech-browser).
@@ -39,7 +39,7 @@ test('Speak records, sends the clip with the person’s foods as a prompt, and c
 		.getByRole('dialog')
 		.getByRole('button', { name: /^Log to/ })
 		.click();
-	await expect(page.getByRole('status')).toContainText('Logged');
+	await expect(toastOf(page)).toContainText('Logged');
 
 	await nextTranscript({
 		text: 'Akşam bir kutu sesli ayran ve iki bardak su içtim.',

@@ -1,5 +1,5 @@
 import { type Page } from '@playwright/test';
-import { choose, createFood, expect, signedInAs, test } from './fixtures.ts';
+import { choose, createFood, expect, signedInAs, test, toastOf } from './fixtures.ts';
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) < 760;
 
@@ -18,7 +18,7 @@ test('a curated food is found by its Turkish name and logged by a USDA portion',
 	// 89 kcal per 100 g × 118 g.
 	await expect(sheet).toContainText('105 kcal');
 	await sheet.getByRole('button', { name: /^Log to/ }).click();
-	await expect(page.getByRole('status')).toContainText('105 kcal');
+	await expect(toastOf(page)).toContainText('105 kcal');
 
 	// The food page says where the values come from.
 	await page.goto('/foods');
