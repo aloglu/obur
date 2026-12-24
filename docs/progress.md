@@ -15,8 +15,8 @@ Since rc.13: the restore fixes, the restore check after `finish` and `cancel`, t
 the AI-agent guide was compared with the code.
 
 Published 2026-12-24 (prerelease; `latest` stays). Release run green in 37 min: checks (Vitest 1,302), browser tests
-372 passed, 70 skipped, three images, Publish. All three images can be pulled. Next: the owner's server moves to
-rc.14 (not updated without their go); the month of daily use counts from then.
+372 passed, 70 skipped, three images, Publish. All three images can be pulled. The owner updated
+their server the same day: the month of daily use before 1.0.0 counts from 2026-12-24.
 
 ## Audit fixes, 2026-12-24 (owner's go), released in rc.14
 
@@ -57,8 +57,7 @@ deletion, rewriting the restore scripts (reconsider only if the new tests find a
   `obur help` no longer prints a line of its own code.
 - Full test run on GitHub passed at `225696a` (checks, browser tests, all three images; nothing published). Only the
   `obur help` line and docs changed after it.
-- Next: rc.14 on the owner's server, then steps 5 and 6.
-- **Until this is on the owner's server: no `obur restore cancel` there** (docs/restore.md, step 2, has the way out).
+- Next: steps 5 and 6. The owner's server has these fixes, so `obur restore cancel` is safe there again.
 
 ## To do when work resumes (owner, 2026-11-30; no work agreed yet)
 
