@@ -39,6 +39,8 @@ deletion, rewriting the restore scripts (reconsider only if the new tests find a
   read-only key and the network cut before `finish` (docs/restore.md, "Rehearsals"). 57 seconds of changes missing at
   most, open after 2 minutes 43 seconds, no damage. Not covered: passkey sign-in and `data/secrets`.
   `obur help` no longer prints a line of its own code.
+- Full test run on GitHub passed at `225696a` (checks, browser tests, all three images; nothing published). Only the
+  `obur help` line and docs changed after it.
 - Next: a release candidate with these fixes (needs the owner's go), then steps 5 and 6.
 - **Until this is on the owner's server: no `obur restore cancel` there** (docs/restore.md, step 2, has the way out).
 
