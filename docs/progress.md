@@ -6,7 +6,11 @@ Resumable status for obur. Update before each commit. Design: `docs/design.md`; 
 
 Since rc.13: the restore fixes, the restore check after `finish` and `cancel`, the bulk-action deadlock and the
 10-second limit on edits (next section). No migration, setting or new command; every command, setting and log line in
-the AI-agent guide was compared with the code. Next: check the release run, then the owner updates their server.
+the AI-agent guide was compared with the code.
+
+Published 2026-12-24 (prerelease; `latest` stays). Release run green in 37 min: checks (Vitest 1,302), browser tests
+372 passed, 70 skipped, three images, Publish. All three images can be pulled. Next: the owner's server moves to
+rc.14 (not updated without their go); the month of daily use counts from then.
 
 ## Audit fixes, 2026-12-24 (owner's go), released in rc.14
 
