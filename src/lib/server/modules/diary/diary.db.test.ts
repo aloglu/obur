@@ -624,6 +624,26 @@ describe('bulk actions', () => {
 		expect(back.every((e) => e.localDate === '2026-10-20' && e.meal === 'breakfast')).toBe(true);
 	});
 
+	it('takes the same entries from two devices at once, in any order (2026-12-24 failure tests: a deadlock)', async () => {
+		const ids: string[] = [];
+		for (let i = 0; i < 20; i++)
+			ids.push((await diary.quickAdd(MEHMET, at('2026-10-20'), 100 + i, null)).id);
+		const reversed = [...ids].reverse();
+		for (let round = 0; round < 5; round++) {
+			for (const action of ['delete', 'restore'] as const)
+				await Promise.all([
+					diary.bulk(MEHMET, { action, ids }),
+					// A device that comes second finds them in the trash already.
+					errorCode(diary.bulk(MEHMET, { action, ids: reversed })).then((code) =>
+						expect([undefined, 'not_found']).toContain(code)
+					)
+				]).catch((e) => {
+					if (!(e instanceof DiaryError && e.code === 'not_found')) throw e;
+				});
+		}
+		expect(await diary.day(MEHMET, '2026-10-20')).toHaveLength(20);
+	});
+
 	it("copies from the entries' own snapshots, once per copy ID, keeping legitimate repeats", async () => {
 		const b = await catalog.getFood(MEHMET, breadId);
 		const a = await diary.logFood(MEHMET, at('2026-10-20'), b, 100, grams);

@@ -421,12 +421,15 @@ export function createDiary(db: Database, now: () => Date = () => new Date()) {
 				const ids =
 					op.action === 'place' || op.action === 'copy' ? op.entries.map((e) => e.id) : op.ids;
 				if (new Set(ids).size !== ids.length) throw new DiaryError('conflict');
-				const rows = new Map(
-					(await tx.select().from(diaryEntries).where(inArray(diaryEntries.id, ids))).map((r) => [
-						r.id,
-						r
-					])
-				);
+				// Locked in one order for everyone: two devices acting on the same entries in different orders each held
+				// what the other waited for, and one was refused with an error (2026-12-24 failure tests).
+				const locked = await tx
+					.select()
+					.from(diaryEntries)
+					.where(inArray(diaryEntries.id, ids))
+					.orderBy(asc(diaryEntries.id))
+					.for('update');
+				const rows = new Map(locked.map((r) => [r.id, r]));
 				// Every entry must be the person's (others' rows are invisible under RLS) and, except for a
 				// restore, live.
 				for (const id of ids) {
