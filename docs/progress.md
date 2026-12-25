@@ -9,7 +9,8 @@ No rush, and the owner is the only user: 1.0.0 should be robust and last. In thi
 1. "Type it" loses what was chosen: **done**, see below.
 2. The restore page in the person's language, and ShellCheck: **done**, see below.
 3. A mark for admins when backups have a problem: **done**, see below.
-4. Polish the public docs: **done**, see below; a picture in the README waits for the owner.
+4. Polish the public docs: **done**, see below; the README has its picture
+   (`assets/readme/screens.png`; `tests/e2e/readme-picture.e2e.ts` makes it again).
 5. An automatic PostgreSQL major upgrade in the `obur` container: a backup before it, a safe return to 18 if it fails.
    The new part is written in TypeScript. A separate plan for the existing Bash scripts goes to the owner after it.
 6. Move to PostgreSQL 19.1 (planned for 2027-02-11), the owner's server first. The month of daily use then counts

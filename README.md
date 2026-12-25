@@ -3,6 +3,8 @@
 A calorie, weight and water tracker that you run yourself, for a small circle of people such as
 family and friends.
 
+![Three obur screens on a phone: today's calories, typing a meal in a sentence, and weight progress](assets/readme/screens.png)
+
 - **On your phone:** open it in the browser and add it to the Home Screen as an app. It works on a
   computer too.
 - **Quick to log:** search your foods, or type what you ate in a sentence. Optional add-ons let you
