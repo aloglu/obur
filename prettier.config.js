@@ -9,8 +9,8 @@ const config = {
 		{ files: '*.svelte', options: { parser: 'svelte' } },
 		{
 			// The documents for people who use or run obur (.prettierignore leaves the internal ones out).
-			files: ['README.md', 'SECURITY.md', 'docs/**/*.md'],
-			excludeFiles: 'tests/**',
+			files: ['./README.md', './SECURITY.md', 'docs/**/*.md'],
+			excludeFiles: ['tests/**/*.md'],
 			options: { useTabs: false, proseWrap: 'always' }
 		}
 	],
