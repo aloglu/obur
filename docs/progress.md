@@ -9,7 +9,7 @@ No rush, and the owner is the only user: 1.0.0 should be robust and last. In thi
 1. "Type it" loses what was chosen: **done**, see below.
 2. The restore page in the person's language, and ShellCheck: **done**, see below.
 3. A mark for admins when backups have a problem: **done**, see below.
-4. Polish the public docs (the list is under "To do when work resumes").
+4. Polish the public docs: **done**, see below; a picture in the README waits for the owner.
 5. An automatic PostgreSQL major upgrade in the `obur` container: a backup before it, a safe return to 18 if it fails.
    The new part is written in TypeScript. A separate plan for the existing Bash scripts goes to the owner after it.
 6. Move to PostgreSQL 19.1 (planned for 2027-02-11), the owner's server first. The month of daily use then counts
@@ -53,7 +53,19 @@ Server"). The account data every page shares says whether there is a problem, fo
 it against a server whose last backup is long ago, for an admin and a member. Unit tests, type check, lint, and the
 browser tests for the mark, the shell, updates and accessibility pass. Not built: a phone notification for it.
 
-**Next:** step 4, the public docs.
+### Public docs (2026-12-25)
+
+- `README.md` is rewritten: what obur does, installing, what leaves the server, and the licences in their own section.
+- `docs/restore.md` is rewritten to be followed under stress: which case is yours, a separate part for a new server, and
+  a table for a restore that does not go as planned. The rehearsal table and notes about test releases moved to
+  `docs/restore-rehearsals.md` (internal).
+- Corrected: Settings says "Security", not "Passkeys and security"; `.env.example` no longer offers a language preview
+  that does nothing since Turkish was released (the setting itself still works); example time zone Europe/London.
+- Prettier now formats the public docs (`npm run lint` checks them); the internal ones stay ignored.
+- Checked against the code: every link and anchor, every setting, the quoted log lines and the buttons named. No command
+  changed, so the restore steps were not run again; the image tests of the previous step ran the same commands.
+
+**Next:** step 5, the automatic PostgreSQL upgrade: a plan first.
 
 ## Tests on every push to main (2026-12-24, owner's go)
 
@@ -105,7 +117,7 @@ deletion, rewriting the restore scripts (reconsider only if the new tests find a
   - Left as it is: a copied or saved meal whose answer was lost, while another device changed the source in the same
     moment, is there although the retry is refused. It takes both at once, and the entries show on the day.
 - Step 4 done: the owner's real data restored from the off-site copy alone into a separate, empty copy of obur, with a
-  read-only key and the network cut before `finish` (docs/restore.md, "Rehearsals"). 57 seconds of changes missing at
+  read-only key and the network cut before `finish` (docs/restore-rehearsals.md). 57 seconds of changes missing at
   most, open after 2 minutes 43 seconds, no damage. Not covered: passkey sign-in and `data/secrets`.
   `obur help` no longer prints a line of its own code.
 - Full test run on GitHub passed at `225696a` (checks, browser tests, all three images; nothing published). Only the
@@ -125,17 +137,6 @@ not yet verified.
   2. remember the person's choice: after they pick a food for a text, that text picks the food next time. Per
      person, in the database, exports and backups.
 - Rejected (owner): picking a loose match when it is the only food found. The risk of a wrong pick is real.
-
-**Before 1.0.0 (owner, 2026-12-14): polish the docs for people who run their own server.** These are `README.md`,
-`docs/install/*`, `docs/restore.md`, `docs/privacy.md` and `SECURITY.md`. Nothing changed yet.
-
-1. Change `.prettierignore` to ignore only the internal docs (`design.md`, `progress.md`, `feasibility.md`, `ui.md`
-   and so on). Format the public docs once, so that `npm run lint` keeps them consistent. Now all of `docs/` is
-   ignored: line lengths vary and table columns are not aligned.
-2. Read each file as a first-time server owner would. Tighten the README: shorten the opening paragraph and give
-   the licence notes their own section. Ask the owner whether to add a screenshot. Make `restore.md` easier to
-   follow under stress. Remove wording that reads like development notes.
-3. Check every link and every command against the release.
 
 **Icons: a ready-made package will replace OpenMoji (owner, 2026-11-28; brought to `main` on 2026-12-14).** The owner
 has not chosen the package; Iconito is the only contender. No work until the owner chooses. See `docs/ui.md`,

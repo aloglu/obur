@@ -9,8 +9,11 @@ bun.lockb
 /static/
 /drizzle/
 
-# Owner-maintained documents and throwaway Phase 0 probes
-/docs/
+# Internal documents and throwaway Phase 0 probes. The documents for people who use or run obur are formatted.
+/docs/*
+!/docs/install/
+!/docs/restore.md
+!/docs/privacy.md
 /spikes/
 /CLAUDE.md
 /project.inlang/

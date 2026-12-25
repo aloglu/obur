@@ -5,7 +5,15 @@ const config = {
 	trailingComma: 'none',
 	printWidth: 100,
 	plugins: ['prettier-plugin-svelte', 'prettier-plugin-tailwindcss'],
-	overrides: [{ files: '*.svelte', options: { parser: 'svelte' } }],
+	overrides: [
+		{ files: '*.svelte', options: { parser: 'svelte' } },
+		{
+			// The documents for people who use or run obur (.prettierignore leaves the internal ones out).
+			files: ['README.md', 'SECURITY.md', 'docs/**/*.md'],
+			excludeFiles: 'tests/**',
+			options: { useTabs: false, proseWrap: 'always' }
+		}
+	],
 	tailwindStylesheet: './src/routes/layout.css'
 };
 
