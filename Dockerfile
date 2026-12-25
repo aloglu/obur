@@ -1,6 +1,7 @@
 # The obur image: the web app, the background worker, PostgreSQL and its encrypted backups in one container
 # (docs/design.md, "Distribution"). Each runs as its own user; the database listens only inside the container.
 # Speak and Scan use the optional obur-speech and obur-labels images.
+ARG PG_IMAGE=postgres:18.7-trixie
 FROM node:24.24.0-trixie-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -18,13 +19,19 @@ RUN DATABASE_URL=postgres://build:build@localhost/build PUBLIC_ORIGIN=https://bu
 
 FROM node:24.24.0-trixie-slim AS node
 
-FROM postgres:18.7-trixie
+# The one place that names the PostgreSQL version of the image; the base image gives it as PG_MAJOR (18). obur upgrades
+# an older database by itself at start (docs/design.md, "PostgreSQL major upgrades"). To try a newer one:
+# docker build --build-arg PG_IMAGE=postgres:19.0-trixie -t obur:pg19 .
+FROM ${PG_IMAGE}
 # Where the source and the licences are, next to the image on the registry (2026-11-22 Gemini audit, G30).
 LABEL org.opencontainers.image.source="https://github.com/aloglu/obur" \
 	org.opencontainers.image.licenses="MIT AND ISC AND Apache-2.0 AND BSD-3-Clause AND MPL-2.0 AND 0BSD AND Unlicense AND CC-BY-SA-4.0 AND OFL-1.1 AND PostgreSQL" \
 	org.opencontainers.image.description="obur: calorie, weight and water tracker (web app, worker, PostgreSQL and backups); notices at /third-party-notices.txt"
+# Every version since 18 comes along (about 50 MB each), because converting a database needs both its programs and the
+# new ones, and a backup made with an older version must stay restorable.
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends pgbackrest jq ca-certificates tini \
+		$(for major in $(seq 18 $((PG_MAJOR - 1))); do echo "postgresql-$major"; done) \
 	&& rm -rf /var/lib/apt/lists/* \
 	&& useradd --uid 1000 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin node \
 	&& useradd --uid 1001 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin obur-worker \
@@ -35,9 +42,9 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 # (build/prerendered/third-party-notices.txt, served at /third-party-notices.txt).
 COPY --from=node /usr/local/LICENSE /usr/share/doc/nodejs/LICENSE
 
-ENV PGDATA=/data/postgres/18/docker \
+ENV PGDATA=/data/postgres/${PG_MAJOR}/docker \
 	PGBACKREST_STANZA=obur \
-	PGBACKREST_PG1_PATH=/data/postgres/18/docker \
+	PGBACKREST_PG1_PATH=/data/postgres/${PG_MAJOR}/docker \
 	PGBACKREST_PG1_SOCKET_PATH=/var/run/postgresql \
 	PGBACKREST_PG1_USER=obur_admin \
 	PGBACKREST_LOCK_PATH=/tmp/pgbackrest \
@@ -60,7 +67,8 @@ COPY --from=build /app/server.js ./server.js
 # The operator, migration and worker commands run as TypeScript directly (Node 24 strips types). Only the ones the
 # container runs (deploy/obur: obur, obur-init); the others are for development (Gemini audit 2, H21).
 COPY --from=build /app/scripts/admin-recovery-link.ts /app/scripts/admin-setup-link.ts /app/scripts/curated-load.ts \
-	/app/scripts/db-bootstrap.ts /app/scripts/jobs-setup.ts /app/scripts/migrate.ts /app/scripts/worker.ts ./scripts/
+	/app/scripts/db-bootstrap.ts /app/scripts/jobs-setup.ts /app/scripts/migrate.ts /app/scripts/pg-upgrade.ts \
+	/app/scripts/worker.ts ./scripts/
 COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/src/lib/server ./src/lib/server
 COPY --from=build /app/src/lib/shared ./src/lib/shared

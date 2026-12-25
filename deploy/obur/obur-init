@@ -44,7 +44,7 @@ PG_ARGS=(postgres
 	-c 'archive_command=pgbackrest-obur archive-push %p'
 	-c "archive_timeout=${OBUR_ARCHIVE_TIMEOUT:-300}")
 
-pg_pid='' sched_pid='' web_pid='' worker_pid='' migrated=0 stopping=0 reason=''
+pg_pid='' sched_pid='' web_pid='' worker_pid='' migrated=0 major_tried=0 stopping=0 reason=''
 
 alive() { [[ -n ${1:-} ]] && kill -0 "$1" 2>/dev/null; }
 
@@ -97,6 +97,10 @@ fatal() {
 
 # Why obur must not create a new, empty database here, if it must not (docs/restore.md): it waits for a restore.
 needs_restore() {
+	if ((PG_LIVE > PG_MAJOR)); then
+		echo "the database here was upgraded to PostgreSQL $PG_LIVE and this obur has PostgreSQL $PG_MAJOR: start the newer obur again, or restore a backup from before the upgrade (docs/install/updating.md)"
+		return 0
+	fi
 	[[ ! -s $PGDATA/PG_VERSION && ${OBUR_ALLOW_NEW_DATABASE:-} != 1 ]] || return 1
 	if [[ -n $(restore_step) ]]; then
 		echo "a restore is pending but the database folder is empty: run 'obur restore cancel', then 'obur restore start'"
@@ -170,6 +174,19 @@ older_than_database() {
 	echo "this obur is older than its database ($applied database steps, this version knows $known): it does not open. Start the newer version again, or restore the backup taken before the update (docs/install/updating.md)"
 }
 
+# The database of an older image, converted to this one's PostgreSQL version (scripts/pg-upgrade.ts) while everything is
+# stopped. Tried once for each start: if it fails, obur opens with the older version, as before.
+major_upgrade() {
+	log "the database is from PostgreSQL $PG_LIVE and this obur has PostgreSQL $PG_MAJOR: upgrading it. obur opens when this is done."
+	if gosu postgres node /app/scripts/pg-upgrade.ts run "$PG_LIVE" "$PG_MAJOR"; then
+		obur_database
+		((PG_LIVE != PG_MAJOR)) || log "the database now runs on PostgreSQL $PG_MAJOR"
+	else
+		obur_database
+		log "the database stays on PostgreSQL $PG_LIVE and nothing in it was changed; obur opens as before and tries again at its next start"
+	fi
+}
+
 upgrade() {
 	local known applied
 	# This installation's own administrator password (also after a restore or a move from another setup). Here and
@@ -232,13 +249,21 @@ start_worker() {
 trap 'stopping=1' TERM INT
 
 log "starting (data in /data)"
+# What an interrupted PostgreSQL upgrade left: unfinished copies only (scripts/pg-upgrade.ts).
+rm -rf /data/postgres/upgrade
+if [[ -z $(restore_step) && $(compgen -G '/data/postgres/*/docker/PG_VERSION' | wc -l) -gt 1 ]]; then
+	gosu postgres node /app/scripts/pg-upgrade.ts settle "$PG_LIVE" || log "the unused database could not be moved aside"
+fi
 while :; do
 	if ((stopping)); then
 		log "stopping"
 		stop_all
 		exit 0
 	fi
+	# A restore can change which database is the live one, while nothing runs.
+	[[ -n $pg_pid ]] || obur_database
 	if [[ -f $OBUR_RUN/hold ]]; then
+		major_tried=0
 		# A restore asked for everything to stop.
 		if [[ -n $pg_pid$web_pid$worker_pid$sched_pid ]]; then
 			log "stopping for a restore"
@@ -261,6 +286,12 @@ while :; do
 		touch "$OBUR_RUN/held"
 	else
 		rm -f "$OBUR_RUN/held"
+		if ((PG_LIVE < PG_MAJOR && !major_tried)) && [[ $(restore_step) =~ ^(reopening)?$ ]]; then
+			stop_all
+			major_tried=1 migrated=0
+			major_upgrade
+			((!stopping)) || continue
+		fi
 		if [[ -z $pg_pid ]]; then
 			start_pg
 			start_scheduler

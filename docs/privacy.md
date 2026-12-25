@@ -69,7 +69,8 @@ More → Settings → Your data deletes your account and everything in it from t
 once. Download an export first if you want to keep a copy.
 
 Encrypted backups made before the deletion still hold your data until they expire: about five weeks
-by default. The operator can set a different time. If the server is ever restored from one of those
-backups, the operator must delete your account again as part of the restore. The
-[restore guide](restore.md) tells them how. An export you downloaded is yours, and obur cannot
-recall it.
+by default. The operator can set a different time. After an update that moves the database to a new
+PostgreSQL version, the server also keeps the database from before it for about a week. If the
+server is ever restored from one of those backups, the operator must delete your account again as
+part of the restore. The [restore guide](restore.md) tells them how. An export you downloaded is
+yours, and obur cannot recall it.

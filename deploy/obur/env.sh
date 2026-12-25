@@ -5,7 +5,6 @@
 #   /data/secrets    database passwords and reminder keys, generated on first start (readable by root only)
 # The person installing obur sets PUBLIC_ORIGIN and OBUR_BACKUP_PASSPHRASE; everything else has a default.
 
-export PGDATA=/data/postgres/18/docker
 export OBUR_STATUS_DIR=/data/status
 OBUR_SECRETS=/data/secrets/obur.env
 OBUR_RUN=/run/obur
@@ -15,6 +14,33 @@ obur_fail() {
 	printf 'obur: %s\n' "$*" >&2
 	exit 1
 }
+
+# Which database is the live one. Each PostgreSQL major version has its own folder, and the folders themselves say
+# which one is used: normally there is one. Two exist when an upgrade stopped between its last two steps, or when
+# someone went back to an older obur and restored a backup there; the live one is then the one used last. With none, a
+# new or restored database goes where this image's version belongs. Sets PG_LIVE, PGDATA and the programs' path. PG_LIVE
+# is lower than PG_MAJOR (the image's version) until the database is upgraded (scripts/pg-upgrade.ts), and higher when
+# this obur is older than the one that upgraded it (obur-init then waits).
+OBUR_BASE_PATH=$PATH
+database_home() { echo "/data/postgres/$1/docker"; }
+obur_database() {
+	local folder major used last=0
+	PG_LIVE=$PG_MAJOR
+	for folder in /data/postgres/*/docker; do
+		major=${folder#/data/postgres/}
+		major=${major%/docker}
+		[[ $major =~ ^[0-9]+$ && -s $folder/PG_VERSION ]] || continue
+		used=$(stat -c %Y "$folder/global/pg_control" 2>/dev/null || echo 0)
+		if ((used > last || (used == last && major > PG_LIVE) || last == 0)); then
+			PG_LIVE=$major
+			last=$used
+		fi
+	done
+	PGDATA=$(database_home "$PG_LIVE")
+	export PG_LIVE PGDATA PGBACKREST_PG1_PATH=$PGDATA
+	export PATH=/usr/lib/postgresql/$PG_LIVE/bin:$OBUR_BASE_PATH
+}
+obur_database
 
 # Passwords and keys this installation generated for itself. A value given in the environment wins (for a server
 # that already had its own Web Push keys, so devices keep their reminders).

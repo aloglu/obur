@@ -940,6 +940,7 @@
 	"backup_offsite_gap": "Sunucu dışı depoya çok uzun süre ulaşılamadı, bu yüzden sunucu dışı kopyada bazı değişiklikler eksik. Ona ulaşan bir sonraki yedek kopyayı yeniden tamamlar.",
 	"backup_archive_failing": "Son değişiklikler arşivlenmiyor. Gece yedekleri arasındaki dönem eksik kalıyor.",
 	"backup_archive_behind": "Son değişiklikler yarım saatten uzun süredir arşivlenmeyi bekliyor. Şimdi geri yüklense bunlar eksik kalır.",
+	"backup_database_upgrade_failed": "Son güncelleme veritabanını yükseltemedi. obur eskisi gibi çalışıyor ve bir sonraki açılışında yeniden dener. Nedeni kapsayıcının günlüğünde yazar.",
 	"backup_scheduler_stopped": "Yedek zamanlayıcısı durdu, yeni yedek ya da denetim çalışmıyor. obur kapsayıcısını yeniden başlatın.",
 	"backup_restore_check_failed": "Son geri yükleme denetimi başarısız oldu. Yedekler geri yüklenemeyebilir.",
 	"backup_restore_check_stale": "Son bir haftada başarılı bir geri yükleme denetimi olmadı.",

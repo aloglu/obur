@@ -66,7 +66,7 @@ for _ in $(seq 60); do
 	sleep 2
 done
 [[ $(logs) == *'the off-site copy has backups'* ]] || fail "the new server did not wait for a restore"
-docker exec "$name" test -e /data/postgres/18/docker/PG_VERSION && fail "the new server made a database"
+docker exec "$name" bash -c 'compgen -G "/data/postgres/*/docker/PG_VERSION"' && fail "the new server made a database"
 docker exec "$name" test -e /data/backups/backup && fail "the new server made a local backup repository"
 out=$(docker exec "$name" obur restore start --repo=2 2>&1) || fail "restore start: $out"
 out=$(docker exec "$name" obur restore finish --none 2>&1) || fail "restore finish: $out"

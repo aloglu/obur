@@ -31,6 +31,19 @@ describe('assessBackups', () => {
 		]);
 	});
 
+	it('points an admin to a database upgrade that failed, until one succeeds', () => {
+		const upgrade = { at: '2026-10-29T10:00:00Z', from: 18, to: 19 };
+		const failed = assessBackups(
+			{ ...healthy, databaseUpgrade: { ...upgrade, ok: false } },
+			now,
+			true
+		);
+		expect(failed.problems).toEqual(['database_upgrade_failed']);
+		expect(needsAttention(failed)).toBe(true);
+		const done = { ...healthy, databaseUpgrade: { ...upgrade, ok: true } };
+		expect(assessBackups(done, now, true).problems).toEqual([]);
+	});
+
 	it('flags missed, failed and partly failed backups', () => {
 		const stale = { ...healthy, lastSuccessfulBackupAt: '2026-10-27T12:00:00Z' };
 		expect(assessBackups(stale, now, true).problems).toContain('backup_stale');

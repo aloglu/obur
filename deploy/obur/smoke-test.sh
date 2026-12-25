@@ -182,8 +182,8 @@ docker rm "$name" >/dev/null
 
 # A first start stopped after PostgreSQL was set up, before it made the app's database: the next start makes it
 # (2026-11-25 audit: each later start failed).
-docker run --rm -v "$half:/data" --entrypoint bash "$image" -c 'chmod a+x /data && install -d -o postgres -g postgres -m 700 /data/postgres /data/postgres/18 &&
-	gosu postgres initdb -D /data/postgres/18/docker -U obur_admin --data-checksums --auth-local=peer --auth-host=scram-sha-256' \
+docker run --rm -v "$half:/data" --entrypoint bash "$image" -c 'chmod a+x /data && install -d -o postgres -g postgres -m 700 /data/postgres /data/postgres/$PG_MAJOR &&
+	gosu postgres initdb -D /data/postgres/$PG_MAJOR/docker -U obur_admin --data-checksums --auth-local=peer --auth-host=scram-sha-256' \
 	>/dev/null || fail "setting up the half-made database"
 docker run -d --name "$name" -p 127.0.0.1:3199:3000 -v "$half:/data" \
 	-e PUBLIC_ORIGIN=http://localhost:3199 -e OBUR_BACKUP_PASSPHRASE=smoke-test-passphrase "$image" >/dev/null

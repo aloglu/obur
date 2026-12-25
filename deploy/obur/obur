@@ -47,6 +47,12 @@ check_backups_soon() {
 	sync "$OBUR_STATUS_DIR"
 }
 
+# Removes what a restore wrote, under any PostgreSQL version. Only once the database from before is at `aside`.
+clear_database() { rm -rf /data/postgres/[0-9]*/docker; }
+
+# Where a database folder belongs: a restore from the backups can bring back another version than the one before it.
+home_of() { database_home "$(cat "$1/PG_VERSION" 2>/dev/null || echo "$PG_MAJOR")"; }
+
 stop_for_restore() {
 	echo "obur: stopping obur for the restore ..."
 	hold_obur || {
@@ -97,9 +103,10 @@ restore_start() {
 	checkpoint start-moved
 	# The database folder now holds at most what an earlier attempt restored: the database it replaced is at `aside`.
 	restore_set restoring
-	rm -rf "$PGDATA"
+	clear_database
+	obur_database # none now: the folder of this image's version
 	checkpoint start-cleared
-	if ! obur-restore start "$@"; then
+	if ! obur-restore start "$@" || ! place_restored; then
 		echo "obur: the restore failed; obur stays stopped. Fix the cause and run 'obur restore start' again," >&2
 		echo "obur: or go back to how it was with 'obur restore cancel'." >&2
 		exit 1
@@ -109,6 +116,22 @@ restore_start() {
 	rm -f "$OBUR_RUN/hold"
 	echo "obur: restored. obur now says it is being restored until you run:"
 	echo "      obur restore finish <every entry from Server → Backups → Deleted accounts>   (or --none if that list is empty)"
+}
+
+# A backup made with an older PostgreSQL goes to that version's folder and runs with its programs until the restore is
+# finished; obur then upgrades it as it reopens, like any older database.
+place_restored() {
+	local version
+	version=$(cat "$PGDATA/PG_VERSION") || return 1
+	[[ $version != "$PG_MAJOR" ]] || return 0
+	if [[ ! -x /usr/lib/postgresql/$version/bin/postgres ]]; then
+		echo "obur: this backup is from PostgreSQL $version, which this obur (PostgreSQL $PG_MAJOR) cannot run: use a newer obur" >&2
+		return 1
+	fi
+	install -d -o postgres -g postgres -m 700 "/data/postgres/$version"
+	mv "$PGDATA" "$(database_home "$version")"
+	sync /data
+	echo "obur: this backup is from PostgreSQL $version; obur upgrades it to PostgreSQL $PG_MAJOR after 'obur restore finish'"
 }
 
 restore_finish() {
@@ -177,9 +200,9 @@ restore_cancel() {
 	checkpoint cancel-started
 	[[ -z $aside ]] || check_backups_soon
 	if [[ -n $aside && -d $aside ]]; then
-		rm -rf "$PGDATA"
+		clear_database
 		checkpoint cancel-cleared
-		mv "$aside" "$PGDATA"
+		mv "$aside" "$(home_of "$aside")"
 		sync /data
 		checkpoint cancel-back-unrecorded
 		restore_clear
@@ -189,7 +212,7 @@ restore_cancel() {
 		restore_clear
 		echo "obur: the database from before the restore is back; obur starts again."
 	else
-		rm -rf "$PGDATA"
+		clear_database
 		restore_clear
 		# Nothing was moved aside: there was no database before the restore.
 		echo "obur: the restore is cancelled. There was no database before it, so obur is back to how it was then."

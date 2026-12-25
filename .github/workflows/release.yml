@@ -170,6 +170,28 @@ jobs:
             '[.[] | select(.draft | not) | .tag_name | select(. != "${{ github.ref_name }}")][0]')
           [[ -n $previous ]] || { echo "no earlier release"; exit 1; }
           deploy/obur/upgrade-recent-test.sh "ghcr.io/${{ github.repository_owner }}/obur:${previous#v}" obur:test
+      # The next PostgreSQL major version: this obur built on it converts the last release's database by itself, also when
+      # it is cut off or fails at any step (2026-12-26). When obur itself moves to that version, test obur:test here.
+      - name: Build on the next PostgreSQL
+        if: matrix.image == 'obur'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: obur:pg-next
+          build-args: PG_IMAGE=postgres:19.0-trixie
+          provenance: false
+          cache-from: type=gha,scope=obur
+      - name: PostgreSQL upgrade test
+        if: matrix.image == 'obur'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PG_UPGRADE_TEST_AT_ONCE: 3
+        run: |
+          previous=$(gh api "repos/${{ github.repository }}/releases" --jq \
+            '[.[] | select(.draft | not) | .tag_name | select(. != "${{ github.ref_name }}")][0]')
+          [[ -n $previous ]] || { echo "no earlier release"; exit 1; }
+          deploy/obur/pg-upgrade-test.sh "ghcr.io/${{ github.repository_owner }}/obur:${previous#v}" obur:pg-next
       - name: Add-on test
         if: matrix.addon
         run: deploy/addon-test.sh ${{ matrix.image }}:test ${{ matrix.addon }}

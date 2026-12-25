@@ -45,6 +45,16 @@ the usual cause. A failed nightly backup is tried again after an hour, up to thr
 step, so a failure leaves the database as it was. Go back to the previous version
 ([Updating](updating.md)) and report the log lines.
 
+**"The last update could not upgrade the database" in Server → Backups.** An update brought a new
+PostgreSQL, and the database could not be converted. Nothing was changed, and obur works as before.
+The log says why (`obur-upgrade:` lines). "Not enough free space" is the usual cause: make room in
+the data folder and restart obur, which then tries again. For any other reason, report the log
+lines.
+
+**"waiting: the database here was upgraded to PostgreSQL …".** This obur is older than the one that
+converted the database. Nothing was changed. Start the newer version again, or see
+[Going back to an older version](updating.md#going-back-to-an-older-version).
+
 **"The off-site store can't be reached" in Server → Backups.** The storage holding the off-site copy
 has not answered for over an hour (an outage there, changed credentials, or no internet on the
 server). Backups on the server itself carry on as usual. Changes made meanwhile wait in

@@ -17,7 +17,7 @@
 set -euo pipefail
 
 STATUS_DIR=${OBUR_STATUS_DIR:-/var/lib/obur-status}
-PGDATA=${PGBACKREST_PG1_PATH:-/var/lib/postgresql/18/docker}
+PGDATA=${PGBACKREST_PG1_PATH:?}
 UUID='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
 say() { printf 'obur-restore: %s\n' "$*"; }
@@ -35,7 +35,7 @@ fail() {
 
 start() {
 	if [[ $(id -u) == 0 ]]; then
-		install -d -o postgres -g postgres -m 700 "$PGDATA"
+		install -d -o postgres -g postgres -m 700 "$(dirname "$PGDATA")" "$PGDATA"
 		install -d -o postgres -g postgres -m 755 "$STATUS_DIR"
 		exec gosu postgres "$0" start "$@"
 	fi

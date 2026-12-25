@@ -140,6 +140,14 @@ Read `docker compose logs obur` first; obur's own lines start with `obur:`. Then
 - **"obur: error: POST /path: DrizzleQueryError (PostgresError 22001)"** (log): a request failed
   unexpectedly. The line names only the error's type and code, never the query or what was saved. If
   it repeats, report the line.
+- **"upgrading it. obur opens when this is done" (log, first start after an update):** the update
+  brought a new PostgreSQL, and obur converts a copy of the database. Wait; don't restart it. If
+  "the upgrade failed" follows, nothing was changed and obur works as before: read the reason in the
+  `obur-upgrade:` lines (usually too little free space) and restart once it is solved. Don't delete
+  `postgres/before-…` in the data folder: obur removes it after a week.
+- **"waiting: the database here was upgraded to PostgreSQL …":** this image is older than the one
+  that converted the database. Start the newer version again; going back is the person's decision
+  (`updating.md`).
 - **New versions:** obur does not look for them unless an admin turns on Server → Updates → "Check
   for new versions" (it then reads GitHub's public release list once a day;
   `updates: the published versions could not be read` in the log means GitHub was unreachable, which

@@ -19,6 +19,8 @@
 #   obur-backup restore-check  archive the current position, restore backup + WAL into a throwaway cluster, and
 #                              verify it reached that position and every table reads
 #   obur-backup scheduler      the nightly backup and weekly restore check (started by the container)
+#   obur-backup send-waiting   try to send the WAL that waits for the off-site store
+#   obur-backup upgrade-result <from> <to> ok|failed  record how a PostgreSQL major upgrade went (scripts/pg-upgrade.ts)
 #   obur-backup wait-restore-check  wait while a restore check runs (before a restore stops the database)
 #   obur-backup restore …      pgBackRest's restore, once no restore check runs; none starts until it ends
 #   obur-backup archive-push <file>  archive one WAL file (PostgreSQL's archive_command, through pgbackrest-obur,
@@ -35,7 +37,10 @@ CHECK_DAY=${OBUR_RESTORE_CHECK_DAY:-7}
 # Set when the off-site repository still needs a full backup of the current history (a restore finished while the
 # store was away): its next backup is full, whatever the day.
 OFFSITE_FULL_NEEDED=$STATUS_DIR/offsite-full-needed
-# Set by `obur restore finish` and `cancel`: the scheduler checks the backups at its next look, not only weekly
+# The same for the local repository, once it has moved to another PostgreSQL version (move_repository): the scheduler then
+# takes a full backup at once, because a restore uses the newest backup, which would still be the other version's.
+LOCAL_FULL_NEEDED=$STATUS_DIR/local-full-needed
+# Set by `obur restore finish` and `cancel`, and by a PostgreSQL upgrade: the scheduler checks the backups at its next look, not only weekly
 # (2026-12-24 audit: what a restore did to the backups showed up to a week later).
 CHECK_DUE=$STATUS_DIR/restore-check-due
 # A scheduled backup that failed is tried again, for the repositories that failed, after this long, a few times a day.
@@ -151,8 +156,10 @@ archive_push() {
 	return 0
 }
 
-# Sends the waiting WAL files to the off-site store, oldest first. Fails while any still wait.
+# Sends the waiting WAL files to the off-site store, oldest first. Fails while any still wait. With "drop", files the
+# store refuses because they belong to an earlier PostgreSQL version are removed, and the hole is noted.
 drain_queue() {
+	local foreign=${1:-keep}
 	[[ -n ${PGBACKREST_REPO2_TYPE:-} && -n $(first_queued) ]] || return 0
 	(
 		flock 7
@@ -166,6 +173,11 @@ drain_queue() {
 			[[ -e $item ]] || continue
 			gzip -dc "$item" >"$work/$name" || exit 1
 			if ! out=$(offsite_only archive-push "$work/$name" 2>&1); then
+				if [[ $foreign == drop && $out == *'ERROR: [044]'* ]]; then
+					rm -f "$item" "$work/$name"
+					now >"$QUEUE_DIR/gap"
+					continue
+				fi
 				# Already there with other contents (an earlier attempt that did arrive): nothing more to send.
 				[[ $out == *'ERROR: [045]'* ]] || exit 1
 				log "WAL file $name is already in the off-site store; not sent again"
@@ -220,19 +232,56 @@ ensure_stanza() {
 }
 
 ensure_stanza_now() {
-	local out tries=0
-	until out=$(local_only stanza-create 2>&1); do
-		if [[ $out == *'ERROR: [050]'* ]] && ((++tries < 60)); then
-			sleep 2
-			continue
-		fi
-		log "the local repository could not be set up: $(grep -m3 -E 'ERROR|HINT' <<<"$out" | tr -s ' ' | tr '\n' ' ')"
+	set_up_repository local_only || {
+		log "the local repository could not be set up: $(grep -m3 -E 'ERROR|HINT' <<<"$repository_said" | tr -s ' ' | tr '\n' ' ')"
 		return 1
-	done
-	if [[ -n ${PGBACKREST_REPO2_TYPE:-} ]] && ! out=$(pgbackrest stanza-create 2>&1); then
-		log "the off-site repository could not be set up (local backups continue): $(grep -m3 -E 'ERROR|HINT' <<<"$out" | tr -s ' ' | tr '\n' ' ')"
+	}
+	if [[ -n ${PGBACKREST_REPO2_TYPE:-} ]] && ! set_up_repository offsite_only; then
+		log "the off-site repository could not be set up (local backups continue): $(grep -m3 -E 'ERROR|HINT' <<<"$repository_said" | tr -s ' ' | tr '\n' ' ')"
 	fi
 	return 0
+}
+
+# Sets up one repository ($1: local_only or offsite_only), or moves it to the live database's PostgreSQL version.
+repository_said=''
+set_up_repository() {
+	local only=$1
+	wait_for_lock "$only" stanza-create && return 0
+	# 28: the repository's newest history is another database's.
+	[[ $repository_said == *'ERROR: [028]'* ]] && same_database "$only" || return 1
+	if [[ $only == offsite_only ]]; then drain_queue || true; fi
+	wait_for_lock "$only" stanza-upgrade || return 1
+	if [[ $only == offsite_only ]]; then
+		log "the off-site backups go on with PostgreSQL $(cat "$PGBACKREST_PG1_PATH/PG_VERSION")"
+		touch "$OFFSITE_FULL_NEEDED"
+		drain_queue drop || true
+	else
+		log "the local backups go on with PostgreSQL $(cat "$PGBACKREST_PG1_PATH/PG_VERSION")"
+		touch "$LOCAL_FULL_NEEDED"
+	fi
+}
+
+# Runs pgBackRest command $2 on one repository, waiting while its lock is busy; what it said is in $repository_said.
+wait_for_lock() {
+	local tries=0
+	until repository_said=$("$1" "$2" 2>&1); do
+		[[ $repository_said == *'ERROR: [050]'* ]] && ((++tries < 60)) || return 1
+		sleep 2
+	done
+}
+
+# Whether a repository holds earlier backups of the live database. A PostgreSQL major upgrade gives the database a new
+# system identifier; the earlier ones are in its folder (obur-lineage, scripts/pg-upgrade.ts). A backup from before the
+# upgrade, restored, has an identifier the repository knows from its own history.
+same_database() {
+	local ours theirs
+	ours=$("${PSQL[@]}" -c 'select system_identifier from pg_control_system()') || return 1
+	theirs=$("$1" info --output=json 2>/dev/null | jq -r '.[0].db[]."system-id"') || return 1
+	[[ -n $theirs ]] || return 1
+	grep -qxFf <(
+		echo "$ours"
+		cat "$PGBACKREST_PG1_PATH/obur-lineage" 2>/dev/null
+	) <<<"$theirs"
 }
 
 # Whether the off-site copy holds backups, for a new server with no database (obur-init): prints "yes", "no" or
@@ -261,6 +310,8 @@ claim_local_repository() {
 	ours=$("${PSQL[@]}" -c 'select system_identifier from pg_control_system()') || return 1
 	theirs=$(local_only info --output=json 2>/dev/null | jq -r '.[0].db | last | ."system-id" // empty') || theirs=''
 	[[ -z $theirs || $theirs == "$ours" ]] && return 0
+	# The same database under another PostgreSQL version: the repository stays and moves on (set_up_repository).
+	same_database local_only && return 0
 	aside=$repo/other-database-$(date +%Y%m%d-%H%M%S)
 	mkdir -p "$aside"
 	local d
@@ -278,7 +329,7 @@ archive_status() {
 	IFS='|' read -r archived failed failed_at <<<"$row"
 	# WAL files PostgreSQL finished but has not archived yet, and since when the oldest waits: a stuck archiver
 	# shows here even when it records no failure, and an idle database has none (2026-11-21 audit, A12).
-	local ready=${PGBACKREST_PG1_PATH:-/var/lib/postgresql/18/docker}/pg_wal/archive_status
+	local ready=${PGBACKREST_PG1_PATH:?}/pg_wal/archive_status
 	if [[ -d $ready ]]; then
 		# Files go as they are archived, also between the two looks (find reports one gone as a failure).
 		waiting=$({ find "$ready" -maxdepth 1 -name '*.ready' 2>/dev/null || true; } | wc -l)
@@ -342,10 +393,12 @@ backup() {
 		fi
 		local repo_type=$type
 		if [[ $repo == 2 && -f $OFFSITE_FULL_NEEDED ]]; then repo_type=full; fi
+		if [[ $repo == 1 && -f $LOCAL_FULL_NEEDED ]]; then repo_type=full; fi
 		if $reachable && $run --repo="$repo" --type="$repo_type" backup; then
 			# A finished off-site backup is complete in itself, whatever was lost before it.
 			if [[ $repo == 2 ]]; then rm -f "$QUEUE_DIR/gap"; fi
 			if [[ $repo == 2 && $repo_type == full ]]; then rm -f "$OFFSITE_FULL_NEEDED"; fi
+			if [[ $repo == 1 && $repo_type == full ]]; then rm -f "$LOCAL_FULL_NEEDED"; fi
 			results=$(jq --arg r "$repo" '. + {($r): true}' <<<"$results")
 			tried=$(jq --arg r "$repo" '. + {($r): true}' <<<"$tried")
 		else
@@ -398,15 +451,19 @@ restore_check_repo() {
 	target=$("${PSQL[@]}" -c 'select pg_current_wal_lsn()')
 	segment=$("${PSQL[@]}" -c "select pg_walfile_name('$target')")
 	"${PSQL[@]}" -c 'select pg_switch_wal()' >/dev/null
-	local archived=''
+	# That file itself: the last one archived can be an older backup's note, when a backup runs at the same time, and the
+	# check then failed after two minutes though everything was archived (2026-12-26).
+	local archived=false wal=${PGBACKREST_PG1_PATH:?}/pg_wal
 	for _ in $(seq 60); do
-		archived=$("${PSQL[@]}" -c 'select coalesce(last_archived_wal, $$$$) from pg_stat_archiver')
-		[[ ${archived:0:24} > "$segment" || ${archived:0:24} == "$segment" ]] && break
+		if [[ -e $wal/archive_status/$segment.done || ! -e $wal/$segment ]]; then
+			archived=true
+			break
+		fi
 		sleep 2
 	done
 	# Restore the latest backup plus all archived WAL from the repository. Archiving is off in the copy, so it can
 	# never push WAL into the real repositories.
-	if [[ ${archived:0:24} < "$segment" ]]; then
+	if ! $archived; then
 		detail="WAL up to $target was not archived within two minutes"
 	elif [[ $repo == 2 ]] && ! drain_queue; then
 		detail="the off-site store could not be reached; $(queued | wc -l) WAL file(s) wait to be sent"
@@ -494,7 +551,8 @@ wait_for_check() {
 
 scheduler() {
 	wait_ready
-	until ensure_stanza; do
+	# Not while a restore can still be cancelled: a restored older PostgreSQL would move the repository to its version.
+	until [[ -f $STATUS_DIR/restore.json ]] || ensure_stanza; do
 		log "waiting to create the backup stanza"
 		sleep 60
 	done
@@ -519,8 +577,9 @@ scheduler() {
 		local backup_day='' check_day=''
 		[[ -n $last_scheduled ]] && backup_day=$(date -d "$last_scheduled" +%F)
 		[[ -n $last_check ]] && check_day=$(date -d "$last_check" +%F)
-		# A new installation is backed up straight away rather than at night.
-		if [[ -z $last_scheduled ]] || { ((hour >= BACKUP_HOUR)) && [[ $backup_day != "$today" ]]; }; then
+		# A new installation is backed up straight away rather than at night, and so is a database whose repository moved
+		# to another PostgreSQL version.
+		if [[ -z $last_scheduled || -f $LOCAL_FULL_NEEDED ]] || { ((hour >= BACKUP_HOUR)) && [[ $backup_day != "$today" ]]; }; then
 			retries=0
 			backup "$(scheduled_type)" scheduled || true
 		elif [[ $backup_day == "$today" ]] && ((retries < RETRIES_PER_DAY)); then
@@ -544,6 +603,8 @@ scheduler() {
 		elif [[ $(date +%u) == "$CHECK_DAY" ]] && ((hour >= BACKUP_HOUR)) && [[ $check_day != "$today" ]]; then
 			restore_check || true
 		fi
+		# The database from before a PostgreSQL upgrade goes after a week (scripts/pg-upgrade.ts).
+		if compgen -G '/data/postgres/before-*' >/dev/null; then node /app/scripts/pg-upgrade.ts tidy || true; fi
 		archive_status || true
 		# The scheduler is alive: a status file that stops changing says it is not (A12).
 		status --argjson every "$TICK_SECONDS" '.scheduler = {at: $now, everySeconds: $every}' || true
@@ -577,6 +638,12 @@ full-local)
 info) pgbackrest info ;;
 offsite-backups) offsite_backups ;;
 restore-check) restore_check ;;
+send-waiting) drain_queue || log "the off-site store cannot be reached; WAL is waiting for it" ;;
+upgrade-result)
+	status --argjson from "${2:?}" --argjson to "${3:?}" --argjson ok "$([[ ${4:?} == ok ]] && echo true || echo false)" \
+		'.databaseUpgrade = {at: $now, from: $from, to: $to, ok: $ok}'
+	if [[ $4 == ok ]]; then touch "$CHECK_DUE"; fi
+	;;
 wait-restore-check) wait_for_check ;;
 # The lock stays held through exec, until the restore ends.
 restore)

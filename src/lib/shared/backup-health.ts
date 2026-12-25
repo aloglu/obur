@@ -14,6 +14,8 @@ export interface BackupStatusFile {
 	};
 	/** The scheduler's last look at the time, and how often it looks (absent before 2026-11-21). */
 	scheduler?: { at: string; everySeconds: number };
+	/** The last PostgreSQL major upgrade of the database (scripts/pg-upgrade.ts); absent when there was none. */
+	databaseUpgrade?: { at: string; from: number; to: number; ok: boolean };
 	lastRestoreCheck?: { at: string; ok: boolean; detail: string };
 	/** The same check restoring from the off-site copy (when one is configured). */
 	lastOffsiteRestoreCheck?: { at: string; ok: boolean; detail: string };
@@ -36,6 +38,7 @@ export type BackupProblem =
 	| 'archive_failing'
 	| 'archive_behind'
 	| 'scheduler_stopped'
+	| 'database_upgrade_failed'
 	| 'restore_check_failed'
 	| 'restore_check_stale'
 	| 'offsite_restore_failed'
@@ -94,6 +97,7 @@ export function assessBackups(
 			age(status.scheduler.at) > schedulerMaxAgeMs(status.scheduler.everySeconds)
 		)
 			problems.push('scheduler_stopped');
+		if (status.databaseUpgrade?.ok === false) problems.push('database_upgrade_failed');
 		if (status.lastRestoreCheck && !status.lastRestoreCheck.ok)
 			problems.push('restore_check_failed');
 		else if (age(status.lastRestoreCheck?.at) > RESTORE_CHECK_MAX_AGE_MS)

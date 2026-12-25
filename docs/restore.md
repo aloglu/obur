@@ -44,6 +44,9 @@ Keep these four things somewhere off the server, such as a password manager:
 `docker exec obur obur backup info` lists the backups and their labels. In a time, `+03` is the time
 zone: three hours ahead of UTC.
 
+A backup from before an update that brought a new PostgreSQL works too: obur converts it when you
+finish the restore.
+
 Two more options, when you need them:
 
 - `--repo=2` restores from the off-site copy.

@@ -11,10 +11,10 @@ No rush, and the owner is the only user: 1.0.0 should be robust and last. In thi
 3. A mark for admins when backups have a problem: **done**, see below.
 4. Polish the public docs: **done**, see below; the README has its picture
    (`assets/readme/screens.png`; `tests/e2e/readme-picture.e2e.ts` makes it again).
-5. An automatic PostgreSQL major upgrade in the `obur` container: a backup before it, a safe return to 18 if it fails.
-   The new part is written in TypeScript. A separate plan for the existing Bash scripts goes to the owner after it.
+5. An automatic PostgreSQL major upgrade in the `obur` container: **built**, see below; a rehearsal on a copy of the
+   owner's data is left. A separate plan for the existing Bash scripts goes to the owner after it.
 6. Move to PostgreSQL 19.1 (planned for 2027-02-11), the owner's server first. The month of daily use then counts
-   again from that day. Backups made on 18 need an image with 18 to restore, so one stays available.
+   again from that day. The image keeps the programs of 18, so backups made on 18 stay restorable.
 7. 1.0.0 after that month.
 
 Decided against SQLite: it needs no major upgrades, but the data layer, row-level privacy, backups and restore would
@@ -22,24 +22,23 @@ all be rebuilt. Tried on PostgreSQL 19.0 on 2026-12-25 (nothing committed): the 
 the off-site restore test pass, and a dump of the development database restored with equal row counts in 51 tables. Not
 tried on 19: the browser tests, the other image tests, real data.
 
-### PostgreSQL major upgrade: proposal (2026-12-25, waits for the owner's go)
+### PostgreSQL major upgrade (built 2026-12-26, unreleased)
 
-Trial with invented data, 18.7 to 19.0, in a throwaway image (nothing kept):
+Design: `docs/design.md`, "PostgreSQL major upgrades". `scripts/pg-upgrade.ts` does the work; `env.sh`, `obur-init`,
+`obur`, `obur-backup` and `obur-restore` know more than one version. The image stays on 18 until 19.1:
+`docker build --build-arg PG_IMAGE=postgres:19.0-trixie -t obur:pg19 .` builds it on 19.
 
-- `pg_upgrade` works on obur's database (about 2 s for 34 MB). `pg_trgm`, checksums and collation version carry over.
-- It writes to the old folder, even with `--check`. So: copy the 18 folder, convert the copy with `--link`. The
-  original then stayed byte for byte the same, and only one extra copy of the data is needed on disk.
-- `pg_hba.conf` needs a temporary file for the conversion (obur uses `peer`), and `archive_mode=off`.
-- `pgbackrest stanza-upgrade` keeps the 18 backups in the same repository. After it, an 18 backup restored with the 18
-  programs and converted again. `PGBACKREST_PG1_PATH` must name the folder being restored.
-- Trap: `claim_local_repository` moves the local backups aside when the system identifier differs, and `pg_upgrade`
-  gives a new one. `stanza-upgrade` must come first.
-- Both versions in one image: +49 MB.
+- `deploy/obur/pg-upgrade-test.sh ghcr.io/aloglu/obur:1.0.0-rc.14 obur:pg19` passes, 15 cases: whole upgrade and restore
+  of an 18 backup, off-site store away, back to rc.14 and forward again, disk too small, container killed at 6 steps,
+  failure at 5 steps. It is in the release workflow.
+- The other image tests pass on 18 and on 19, also the update from beta.19.
+- Also corrected: the restore check could fail for nothing when a backup ran at the same time (it compared the name of
+  the last archived file).
+- **Not tested:** real data; a real power cut (the container was killed, the machine was not); Unraid's and TrueNAS's
+  own file systems; a real R2 store (a folder stood in for it).
 
-Proposed: a build argument chooses the version, 18 stays the default until 19.1; a start with 18 data on a 19 image
-takes a backup, converts a copy, checks it, takes a new full backup, and only then moves the 18 folder aside (an older
-image must not open it as current data). Each step is written to disk, as a restore does. Not tried: the off-site
-store away during the upgrade, an interruption, a full disk, real data.
+For step 6: change `PG_IMAGE` in `Dockerfile`, `compose.yaml` and the two services in the release workflow to 19.1, and
+the workflow's upgrade test to `obur:test`; rehearse on a copy of the owner's data first.
 
 ### "Type it" keeps what was chosen (2026-12-25, unreleased)
 
