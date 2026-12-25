@@ -642,7 +642,8 @@ send-waiting) drain_queue || log "the off-site store cannot be reached; WAL is w
 upgrade-result)
 	status --argjson from "${2:?}" --argjson to "${3:?}" --argjson ok "$([[ ${4:?} == ok ]] && echo true || echo false)" \
 		'.databaseUpgrade = {at: $now, from: $from, to: $to, ok: $ok}'
-	if [[ $4 == ok ]]; then touch "$CHECK_DUE"; fi
+	# `obur restore finish` may have made it already, as root, and then this user cannot touch it (rehearsal, 2026-12-26).
+	if [[ $4 == ok && ! -f $CHECK_DUE ]]; then touch "$CHECK_DUE"; fi
 	;;
 wait-restore-check) wait_for_check ;;
 # The lock stays held through exec, until the restore ends.

@@ -44,6 +44,7 @@ restore_lock() {
 # The backup scheduler checks the backups when obur is open again (obur-backup, CHECK_DUE).
 check_backups_soon() {
 	touch "$OBUR_STATUS_DIR/restore-check-due"
+	chown postgres:postgres "$OBUR_STATUS_DIR/restore-check-due"
 	sync "$OBUR_STATUS_DIR"
 }
 

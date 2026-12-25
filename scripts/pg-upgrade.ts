@@ -364,7 +364,7 @@ function run(from: number, to: number): boolean {
 		settle(to);
 	} catch (error) {
 		log(
-			`the old database could not be moved aside: ${error instanceof Error ? error.message : String(error)}`
+			`the upgrade is done, but tidying up after it failed: ${error instanceof Error ? error.message : String(error)}`
 		);
 	}
 	return true;

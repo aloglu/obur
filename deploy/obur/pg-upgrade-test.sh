@@ -94,6 +94,7 @@ upgraded() {
 	[[ $(records) == "$(<"$base/records")" ]] || fail "the records changed"
 	[[ $(folders) == "$to/docker before-$to " ]] || fail "the database folders are: $(folders)"
 	[[ $(status '.databaseUpgrade.ok') == true ]] || fail "the status does not say it was upgraded"
+	said 'tidying up after it failed' && fail "the upgrade did not end cleanly"
 	until_true 60 "the newest local backup is not from PostgreSQL $to" newest_is 1 "$to"
 }
 backups_restore() {

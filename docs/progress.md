@@ -11,8 +11,8 @@ No rush, and the owner is the only user: 1.0.0 should be robust and last. In thi
 3. A mark for admins when backups have a problem: **done**, see below.
 4. Polish the public docs: **done**, see below; the README has its picture
    (`assets/readme/screens.png`; `tests/e2e/readme-picture.e2e.ts` makes it again).
-5. An automatic PostgreSQL major upgrade in the `obur` container: **built**, see below; a rehearsal on a copy of the
-   owner's data is left. A separate plan for the existing Bash scripts goes to the owner after it.
+5. An automatic PostgreSQL major upgrade in the `obur` container: **done**: built and rehearsed on a copy of the
+   owner's data, see below. A separate plan for the existing Bash scripts goes to the owner after it.
 6. Move to PostgreSQL 19.1 (planned for 2027-02-11), the owner's server first. The month of daily use then counts
    again from that day. The image keeps the programs of 18, so backups made on 18 stay restorable.
 7. 1.0.0 after that month.
@@ -34,11 +34,14 @@ Design: `docs/design.md`, "PostgreSQL major upgrades". `scripts/pg-upgrade.ts` d
 - The other image tests pass on 18 and on 19, also the update from beta.19.
 - Also corrected: the restore check could fail for nothing when a backup ran at the same time (it compared the name of
   the last archived file).
-- **Not tested:** real data; a real power cut (the container was killed, the machine was not); Unraid's and TrueNAS's
-  own file systems; a real R2 store (a folder stood in for it).
+- Rehearsed on a copy of the owner's real data on their server (2026-12-26, `docs/restore-rehearsals.md`): about 14
+  seconds closed, everything the same, and a backup from 18 restored and converted. It found one fault, fixed: a
+  marker owned by root made the upgrade say that tidying up failed. The upgrade test now checks for it.
+- **Not tested:** a real power cut (the container was killed, the machine was not); Unraid's and TrueNAS's own file
+  systems; a real R2 store (a folder stood in for it); daily use on 19.
 
 For step 6: change `PG_IMAGE` in `Dockerfile`, `compose.yaml` and the two services in the release workflow to 19.1, and
-the workflow's upgrade test to `obur:test`; rehearse on a copy of the owner's data first.
+the workflow's upgrade test to `obur:test`. Repeat the rehearsal with 19.1 before the owner's server moves.
 
 ### "Type it" keeps what was chosen (2026-12-25, unreleased)
 
