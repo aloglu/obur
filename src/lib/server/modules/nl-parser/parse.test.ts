@@ -69,6 +69,31 @@ describe('parseEntry: edges', () => {
 	});
 });
 
+describe('parseEntry: items the person already chose a food for (2026-12-25)', () => {
+	const names = (text: string, settled?: string[]) =>
+		parseEntry(text, TODAY_WEEKDAY, settled).items.map((i) =>
+			i.kind === 'food' ? i.text : i.kind
+		);
+
+	it('starts a new item at the comma after one, and only there', () => {
+		expect(names('1 yayla mix, banana')).toEqual(['yayla mix banana']);
+		expect(names('1 yayla mix, banana', ['yayla mix'])).toEqual(['yayla mix', 'banana']);
+		expect(names('1 YAYLA mix, banana, milk', ['yayla mix'])).toEqual(['YAYLA mix', 'banana milk']);
+		// Chosen with a comma inside its name: that comma still belongs to it.
+		expect(names('1 bar, peanut flavour, milk', ['bar peanut flavour'])).toEqual([
+			'bar peanut flavour',
+			'milk'
+		]);
+	});
+
+	it('changes nothing after a comma with no name behind it', () => {
+		expect(names('1 yayla mix,', ['yayla mix'])).toEqual(['yayla mix']);
+		expect(parseEntry('yayla mix, 200 gram', TODAY_WEEKDAY, ['yayla mix']).items).toEqual([
+			{ kind: 'food', text: 'yayla mix', amount: 200, unit: { kind: 'g' }, vague: false }
+		]);
+	});
+});
+
 describe('parseEntry: cases from the 2026-11-25 Review.md audit (1.10)', () => {
 	const items = (text: string) => parseEntry(text, TODAY_WEEKDAY).items;
 

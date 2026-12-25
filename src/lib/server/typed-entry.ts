@@ -50,16 +50,18 @@ async function portionFirst(userId: string, p: FoodProposal, recent: string[]) {
 /**
  * `at`: when the words were said or typed. "Yesterday" counts from then, so a recording made before midnight and
  * understood after it (a slow add-on, Try again later) keeps its day (2026-11-21 audit, A25).
+ * `settled`: the words of items the person already chose a food for in the sheet (nl-parser, `splitItems`).
  */
 export async function understandEntry(
 	userId: string,
 	text: string,
 	viewed: string,
 	zone: string,
-	at: Date = new Date()
+	at: Date = new Date(),
+	settled: readonly string[] = []
 ): Promise<ParsedEntry> {
 	const today = localDate(at, zone);
-	const parsed = parseEntry(text, isoWeekday(today));
+	const parsed = parseEntry(text, isoWeekday(today), settled);
 	const date =
 		parsed.daysAgo !== null ? addDays(today, -parsed.daysAgo) : viewed <= today ? viewed : today;
 	const needsFoods = parsed.items.some((i) => i.kind === 'food');

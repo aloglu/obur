@@ -583,12 +583,17 @@ const words = (tokens: Token[]) =>
 /**
  * Splits a list of items. A comma splits only before a new quantity (so "bar, caramel flavour" stays one); a joining
  * word ("ve", "and", "artı", "üzerine") also splits when there are words on both sides ("makarna ve üzerine mayonez").
+ * `settled` holds the words of items the person already chose a food for: after one of those a comma always splits.
  */
-function splitItems(tokens: Token[]): Token[][] {
+function splitItems(tokens: Token[], settled: ReadonlySet<string>): Token[][] {
 	const JOIN = /^(ve|and|yaninda|yanimda|plus|arti|uzerine|also|ayrica)$/;
 	const isSep = (t: Token) => t.sep || JOIN.test(t.f);
 	const named = (t: Token) =>
 		t.n === undefined && !t.sep && !t.vague && !FILLERS.has(t.f) && !JOIN.test(t.f);
+	const isSettled = (part: Token[]) => {
+		const item = settled.size ? readItem(part) : null;
+		return item?.kind === 'food' && settled.has(fold(item.text));
+	};
 	const parts: Token[][] = [[]];
 	for (let i = 0; i < tokens.length; i++) {
 		const t = tokens[i];
@@ -602,7 +607,7 @@ function splitItems(tokens: Token[]): Token[][] {
 			const following = tokens.slice(j);
 			const end = following.findIndex(isSep);
 			const namesNext = (end < 0 ? following : following.slice(0, end)).some(named);
-			const joins = !t.sep && namesNext && parts.at(-1)!.some(named);
+			const joins = namesNext && (t.sep ? isSettled(parts.at(-1)!) : parts.at(-1)!.some(named));
 			if ((startsQuantity || joins) && parts.at(-1)!.length) {
 				parts.push([]);
 				continue;
@@ -679,9 +684,14 @@ function readItem(tokens: Token[]): Proposal | null {
 
 /**
  * Parses one typed or spoken sentence. `todayWeekday` is today's ISO weekday (1 = Monday) in the person's zone, for
- * "geçen salı" / "last Tuesday".
+ * "geçen salı" / "last Tuesday". `settled`: the words (as proposed before) of items the person already chose a food
+ * for, so the comma after them starts a new item.
  */
-export function parseEntry(text: string, todayWeekday: number): ParseResult {
+export function parseEntry(
+	text: string,
+	todayWeekday: number,
+	settled: readonly string[] = []
+): ParseResult {
 	const { rest, ctx } = readContext(readNumbers(tokenize(text)), todayWeekday);
 	const empty: ParseResult = { ...ctx, items: [] };
 	if (!rest.length) return empty;
@@ -719,7 +729,7 @@ export function parseEntry(text: string, todayWeekday: number): ParseResult {
 			: { ...ctx, items: [{ kind: 'activity', kcal: value, note: note || null }] };
 	}
 	const items: Proposal[] = [];
-	for (const p of splitItems(rest).map(readItem)) {
+	for (const p of splitItems(rest, new Set(settled.map(fold))).map(readItem)) {
 		if (!p) continue;
 		if (p.kind === 'food' && !p.text) {
 			// "…yedim, 200 gram": the amount said after the food.

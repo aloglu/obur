@@ -2,6 +2,37 @@
 
 Resumable status for obur. Update before each commit. Design: `docs/design.md`; working rules: `CLAUDE.md`.
 
+## Plan to 1.0.0 (2026-12-25, owner's go)
+
+No rush, and the owner is the only user: 1.0.0 should be robust and last. In this order:
+
+1. "Type it" loses what was chosen: **done**, see below.
+2. Restore page `lang` (`src/hooks.server.ts`, always "en"), and ShellCheck for the scripts in `deploy/`.
+3. A mark in More for admins when backups have a problem. Show the owner pictures first; they choose.
+4. Polish the public docs (the list is under "To do when work resumes").
+5. An automatic PostgreSQL major upgrade in the `obur` container: a backup before it, a safe return to 18 if it fails.
+   The new part is written in TypeScript. A separate plan for the existing Bash scripts goes to the owner after it.
+6. Move to PostgreSQL 19.1 (planned for 2027-02-11), the owner's server first. The month of daily use then counts
+   again from that day. Backups made on 18 need an image with 18 to restore, so one stays available.
+7. 1.0.0 after that month.
+
+Decided against SQLite: it needs no major upgrades, but the data layer, row-level privacy, backups and restore would
+all be rebuilt. Tried on PostgreSQL 19.0 on 2026-12-25 (nothing committed): the 301 database tests, the smoke test and
+the off-site restore test pass, and a dump of the development database restored with equal row counts in 51 tables. Not
+tried on 19: the browser tests, the other image tests, real data.
+
+### "Type it" keeps what was chosen (2026-12-25, unreleased)
+
+Owner report: a food picked and its unit were lost when another item was typed. Two causes, both fixed: a row was
+found again by its changed values instead of by what the text said, and a comma before a name without a number joined
+it to the picked food. `EntrySheet.svelte` now remembers what was read, and sends the words of the items the person
+chose something for (`settled`), after which the parser always splits at a comma.
+Vitest 1,304 passed; browser tests for Type it, Speak, own keys and Turkish pass on phone WebKit and desktop Chromium.
+The full browser suite runs on GitHub with the push.
+
+Still open there: "Mix" for "Miks" asks each time (below). Seen, not changed: an item removed with X comes back when
+the text is changed afterwards, because its words are still in the text.
+
 ## Tests on every push to main (2026-12-24, owner's go)
 
 `release.yml` also runs the checks and the browser tests on a push to `main`. The images are built, tested and

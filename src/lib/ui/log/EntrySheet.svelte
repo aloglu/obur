@@ -67,7 +67,17 @@
 		onclose
 	}: Props = $props();
 
-	type Card =
+	/** What the text said for a card, so the same words find it again after the person changed the card. */
+	interface Read {
+		/** The card as first read (`signature`), whatever was changed in it since. */
+		read: string;
+		/** The words naming the food; empty for the other kinds. */
+		text: string;
+		/** The person chose the food, amount or unit: kept until those words change, and a comma after them ends the item. */
+		mine: boolean;
+	}
+	type Card = Read & CardKind;
+	type CardKind =
 		| {
 				kind: 'food';
 				id: string;
@@ -108,53 +118,69 @@
 							? 'basis'
 							: `measure:${u.code}`;
 
+	// What a row reads as, before the person changes anything in it.
+	function signature(c: CardKind) {
+		return c.kind === 'food'
+			? `food:${c.text}:${c.amountText}:${c.optionKey}:${c.said}`
+			: c.kind === 'quick'
+				? `quick:${c.kcalText}:${c.description}`
+				: c.kind === 'water'
+					? `water:${c.waterText}`
+					: c.kind === 'weight'
+						? `weight:${c.readingText}`
+						: `activity:${c.kcalText}:${c.note}`;
+	}
 	function cardsFor(items: EntryItem[]): Card[] {
 		return items.map((i): Card => {
-			const id = crypto.randomUUID();
-			switch (i.kind) {
-				case 'food':
-					return {
-						kind: 'food',
-						id,
-						text: i.text,
-						candidates: i.candidates,
-						food: i.food,
-						// A unit the sheet doesn't offer is asked for, never shown as a blank kcal. Food units never
-						// depend on household measures, which may not be loaded (or declared) yet.
-						optionKey:
-							i.food && unitOptions(i.food, []).some((o) => o.key === keyOf(i.unit))
-								? keyOf(i.unit)
-								: '',
-						said: i.said,
-						amountText: num(i.amount),
-						exact: i.amount,
-						unsure: i.candidates[0]?.loose ?? false,
-						searching: false,
-						open: false
-					};
-				case 'quick':
-					return {
-						kind: 'quick',
-						id,
-						kcalText: num(i.kcal),
-						description: i.description ?? '',
-						open: false
-					};
-				case 'water':
-					// Shown and edited in the person's unit; saved in millilitres.
-					return {
-						kind: 'water',
-						id,
-						waterText: i.ml === null ? '' : waterNumber(i.ml, waterUnit()),
-						open: false
-					};
-				case 'weight':
-					// Shown and edited in the person's unit; saved in kilograms.
-					return { kind: 'weight', id, readingText: weightNumber(i.kg, weightUnit()), open: false };
-				case 'activity':
-					return { kind: 'activity', id, kcalText: num(i.kcal), note: i.note ?? '', open: false };
-			}
+			const c = cardFor(i);
+			return { ...c, read: signature(c), text: i.kind === 'food' ? i.text : '', mine: false };
 		});
+	}
+	function cardFor(i: EntryItem): CardKind {
+		const id = crypto.randomUUID();
+		switch (i.kind) {
+			case 'food':
+				return {
+					kind: 'food',
+					id,
+					text: i.text,
+					candidates: i.candidates,
+					food: i.food,
+					// A unit the sheet doesn't offer is asked for, never shown as a blank kcal. Food units never
+					// depend on household measures, which may not be loaded (or declared) yet.
+					optionKey:
+						i.food && unitOptions(i.food, []).some((o) => o.key === keyOf(i.unit))
+							? keyOf(i.unit)
+							: '',
+					said: i.said,
+					amountText: num(i.amount),
+					exact: i.amount,
+					unsure: i.candidates[0]?.loose ?? false,
+					searching: false,
+					open: false
+				};
+			case 'quick':
+				return {
+					kind: 'quick',
+					id,
+					kcalText: num(i.kcal),
+					description: i.description ?? '',
+					open: false
+				};
+			case 'water':
+				// Shown and edited in the person's unit; saved in millilitres.
+				return {
+					kind: 'water',
+					id,
+					waterText: i.ml === null ? '' : waterNumber(i.ml, waterUnit()),
+					open: false
+				};
+			case 'weight':
+				// Shown and edited in the person's unit; saved in kilograms.
+				return { kind: 'weight', id, readingText: weightNumber(i.kg, weightUnit()), open: false };
+			case 'activity':
+				return { kind: 'activity', id, kcalText: num(i.kcal), note: i.note ?? '', open: false };
+		}
 	}
 
 	let text = $state(untrack(() => initial?.heard ?? ''));
@@ -190,24 +216,43 @@
 		readTimer = setTimeout(read, 350);
 	}
 
-	// A row that reads the same keeps its place (and any edit made in it), so only what changed moves.
-	const signature = (c: Card) =>
-		c.kind === 'food'
-			? `food:${c.text}:${c.amountText}:${c.optionKey}`
-			: c.kind === 'quick'
-				? `quick:${c.kcalText}:${c.description}`
-				: c.kind === 'water'
-					? `water:${c.waterText}`
-					: c.kind === 'weight'
-						? `weight:${c.readingText}`
-						: `activity:${c.kcalText}:${c.note}`;
+	/**
+	 * A row whose words read the same keeps its place and every change made in it. One the person chose something for
+	 * also stays when only its amount or unit is typed differently: it takes the new amount and keeps the food.
+	 */
 	function keepUnchanged(next: Card[]): Card[] {
 		const old = [...cards];
-		return next.map((c) => {
-			const at = old.findIndex((o) => signature(o) === signature(c));
-			return at < 0 ? c : old.splice(at, 1)[0];
+		const take = (same: (o: Card) => boolean) => {
+			const at = old.findIndex(same);
+			return at < 0 ? undefined : old.splice(at, 1)[0];
+		};
+		// Rows that read exactly the same first, so a similar one can't take their place.
+		const kept = next.map((c) => take((o) => o.read === c.read));
+		return next.map((c, i) => {
+			if (kept[i]) return kept[i];
+			const o =
+				c.kind === 'food'
+					? take((x) => x.mine && foldForSearch(x.text) === foldForSearch(c.text))
+					: undefined;
+			if (!o || c.kind !== 'food') return c;
+			o.read = c.read;
+			if (o.kind !== 'food') return o;
+			if (o.exact !== c.exact) {
+				o.exact = c.exact;
+				o.amountText = c.amountText;
+			}
+			if (o.said !== c.said) {
+				o.said = c.said;
+				// The unit was proposed for the food found first, which may not be the one chosen.
+				const units = o.food ? unitOptions(o.food, measures) : [];
+				o.optionKey =
+					units.find((u) => u.key === c.said)?.key ??
+					(o.food?.id === c.food?.id ? c.optionKey : '');
+			}
+			return o;
 		});
 	}
+	const settled = () => cards.filter((c) => c.mine && c.text).map((c) => c.text);
 
 	function retry() {
 		if (!unreachable) return;
@@ -228,12 +273,19 @@
 			return;
 		}
 		try {
+			const chosen = settled();
 			const parsed = await api<ParsedEntry>('POST', '/api/v1/entry/parse', {
 				text: wanted,
 				date,
-				zone: deviceZone()
+				zone: deviceZone(),
+				settled: chosen
 			});
 			if (wanted !== text.trim()) return; // typed on meanwhile
+			if (settled().join('\n') !== chosen.join('\n')) {
+				// Something was chosen meanwhile, which this answer doesn't know about.
+				lastRead = '';
+				return void read();
+			}
 			unreachable = false;
 			cards = keepUnchanged(cardsFor(parsed.items));
 			day = parsed.date;
@@ -246,10 +298,14 @@
 	}
 
 	async function choose(card: Extract<Card, { kind: 'food' }>, foodId: string) {
+		// At once, so text typed while the food loads doesn't replace the card.
+		const before = card.mine;
+		card.mine = true;
 		try {
 			card.food = await api<FoodDetail>('GET', `/api/v1/foods/${foodId}`);
 		} catch {
 			// No connection: the card stays as it was, and the sheet says so (Gemini audit 2, H13).
+			card.mine = before;
 			unreachable = true;
 			return;
 		}
@@ -339,7 +395,16 @@
 	function caloriesOnly(i: number) {
 		const c = cards[i];
 		if (c.kind !== 'food') return;
-		cards[i] = { kind: 'quick', id: c.id, kcalText: '', description: c.text, open: true };
+		cards[i] = {
+			kind: 'quick',
+			id: c.id,
+			kcalText: '',
+			description: c.text,
+			open: true,
+			read: c.read,
+			text: c.text,
+			mine: true
+		};
 	}
 	// Made in a sheet on top, so everything else here stays as it is; the new food is then this item's food.
 	let creating = $state<Extract<Card, { kind: 'food' }> | null>(null);
@@ -662,8 +727,20 @@
 											id="amount-{card.id}"
 											label={m.entry_amount()}
 											large={false}
-											bind:amount={card.amountText}
-											bind:unit={card.optionKey}
+											bind:amount={
+												() => card.amountText,
+												(v) => {
+													card.amountText = v;
+													card.mine = true;
+												}
+											}
+											bind:unit={
+												() => card.optionKey,
+												(v) => {
+													card.optionKey = v;
+													card.mine = true;
+												}
+											}
 											units={unitChoices(options)}
 										/>
 										{#if !card.amountText.trim()}<p class="text-[0.8125rem] text-warn">

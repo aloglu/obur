@@ -266,6 +266,58 @@ test('a food not found is left out when logging, and the toast says so', async (
 	await expect(page.getByRole('region', { name: 'Snacks' })).toContainText('120');
 });
 
+test('a food picked and its unit stay when more items are typed (owner report 2026-12-25)', async ({
+	page
+}, testInfo) => {
+	const tag = testInfo.project.name.replace(/\W/g, '');
+	await signedInAs(page, `Kalan ${testInfo.project.name}`);
+	for (const [name, energy] of [
+		[`Yaylam${tag}`, 100],
+		[`Yaylama${tag}`, 200],
+		[`Karpuz${tag}`, 30]
+	] as const) {
+		await createFood(page, {
+			name,
+			basis: '100g',
+			nutrients: [{ code: 'energy_kcal', value: energy, qualifier: 'reported' }],
+			servings: [{ name: 'Package', amount: 250, unit: 'g' }]
+		});
+	}
+	await page.goto('/log');
+	await page.getByRole('button', { name: 'Type it' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Type what you ate' });
+	const text = sheet.getByLabel('You typed');
+	const typed = `1 yaylam${tag}x`;
+	await text.fill(typed);
+	await sheet.getByRole('button', { name: new RegExp(`^Yaylama${tag}`) }).click();
+	const picked = sheet.getByRole('region', { name: `Yaylama${tag}` });
+	// The row slides open to ask for a unit; a menu opened while it moves closes again.
+	await expect(picked.getByLabel('Amount')).toBeVisible();
+	await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+	await choose(picked, 'Unit', 'Package (250 g)');
+	await expect(picked).toContainText('1 Package (250 g)');
+
+	// A name with no number after the comma is a new item, not part of the picked food's name.
+	await text.press('End');
+	await text.pressSequentially(`, karpuz${tag}`);
+	const second = sheet.getByRole('region', { name: `Karpuz${tag}` });
+	await expect(second).toBeVisible();
+	await expect(picked).toContainText('1 Package (250 g)');
+	await expect(sheet).not.toContainText('Not sure');
+
+	// The next item has a number, and the first one's own amount changes: the food and unit stay.
+	await text.fill(`3 yaylam${tag}x, karpuz${tag}, 120 kcal snack`);
+	await expect(picked).toContainText('3 Package (250 g)');
+	await expect(sheet.getByRole('region', { name: 'Calories only' })).toBeVisible();
+	await expect(picked).toContainText('1500'); // 3 × 250 g at 200 kcal per 100 g
+	await expect(sheet).not.toContainText('Not sure');
+
+	// Other words are another food: it asks again.
+	await text.fill(`3 karpuz${tag}x`);
+	await expect(sheet).toContainText('Not sure. Which one?');
+	await expect(picked).toBeHidden();
+});
+
 test('Create it as food makes the food on top, then logs it with everything else kept', async ({
 	page
 }, testInfo) => {
