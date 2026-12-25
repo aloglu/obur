@@ -30,8 +30,12 @@ chose something for (`settled`), after which the parser always splits at a comma
 Vitest 1,304 passed; browser tests for Type it, Speak, own keys and Turkish pass on phone WebKit and desktop Chromium.
 The full browser suite runs on GitHub with the push.
 
-Still open there: "Mix" for "Miks" asks each time (below). Seen, not changed: an item removed with X comes back when
-the text is changed afterwards, because its words are still in the text.
+An item removed with X came back when the text changed afterwards, because its words are still in the text. So did an
+item that was saved when another one failed, and Log then saved it a second time. Both now stay away until their words
+are typed differently (`gone` in `EntrySheet.svelte`). Both were reproduced first. Browser tests for Type it, Speak and
+Turkish pass on phone WebKit and desktop Chromium (51); type check and lint pass.
+
+Still open there: "Mix" for "Miks" asks each time (below).
 
 ### Restore page language and ShellCheck (2026-12-25, unreleased)
 

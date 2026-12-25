@@ -218,7 +218,8 @@
 
 	/**
 	 * A row whose words read the same keeps its place and every change made in it. One the person chose something for
-	 * also stays when only its amount or unit is typed differently: it takes the new amount and keeps the food.
+	 * also stays when only its amount or unit is typed differently: it takes the new amount and keeps the food. One that
+	 * is gone (removed, or saved already) stays gone until its words are typed differently.
 	 */
 	function keepUnchanged(next: Card[]): Card[] {
 		const old = [...cards];
@@ -228,8 +229,14 @@
 		};
 		// Rows that read exactly the same first, so a similar one can't take their place.
 		const kept = next.map((c) => take((o) => o.read === c.read));
-		return next.map((c, i) => {
+		const stillGone: Read[] = [];
+		const cardOf = (c: Card, i: number): Card | undefined => {
 			if (kept[i]) return kept[i];
+			const goneAt = gone.findIndex((g) => g.read === c.read);
+			if (goneAt >= 0) {
+				stillGone.push(...gone.splice(goneAt, 1));
+				return undefined;
+			}
 			const o =
 				c.kind === 'food'
 					? take((x) => x.mine && foldForSearch(x.text) === foldForSearch(c.text))
@@ -250,9 +257,20 @@
 					(o.food?.id === c.food?.id ? c.optionKey : '');
 			}
 			return o;
-		});
+		};
+		const shown = next.map(cardOf).filter((c) => c !== undefined);
+		gone = stillGone;
+		return shown;
 	}
-	const settled = () => cards.filter((c) => c.mine && c.text).map((c) => c.text);
+	/** Items taken off the sheet whose words are still in the text: removed with X, or saved when another one failed. */
+	let gone: Read[] = [];
+	const leave = (c: Card) => gone.push({ read: c.read, text: c.text, mine: c.mine });
+	function remove(i: number) {
+		leave(cards[i]);
+		cards.splice(i, 1);
+	}
+	const settled = () =>
+		[...cards.filter((c) => c.mine), ...gone].filter((c) => c.text).map((c) => c.text);
 
 	function retry() {
 		if (!unreachable) return;
@@ -268,6 +286,7 @@
 		if (!wanted) {
 			unreachable = false;
 			cards = [];
+			gone = [];
 			day = date;
 			meal = tapped ?? presetMeal;
 			return;
@@ -522,12 +541,14 @@
 		const undo: string[] = [];
 		const entryIds: string[] = [];
 		const failed: Card[] = [];
+		const saved: Card[] = [];
 		const skipped = cards.filter(notFound).map((c) => (c.kind === 'food' ? c.text : ''));
 		for (const c of ready) {
 			try {
 				const r = await saveCard(c);
 				undo.push(r.undo);
 				if (r.diaryId) entryIds.push(r.diaryId);
+				saved.push(c);
 			} catch {
 				failed.push(c);
 			}
@@ -535,6 +556,7 @@
 		busy = false;
 		if (failed.length) {
 			cards = failed;
+			saved.forEach(leave);
 			problem = m.entry_partial();
 			return;
 		}
@@ -628,7 +650,7 @@
 							</button>
 							<button
 								type="button"
-								onclick={() => cards.splice(i, 1)}
+								onclick={() => remove(i)}
 								aria-label={m.entry_remove({ name: title(card) })}
 								class="grid size-11 place-items-center text-muted"
 								><X size={18} aria-hidden="true" /></button

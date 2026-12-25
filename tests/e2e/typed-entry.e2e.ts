@@ -318,6 +318,71 @@ test('a food picked and its unit stay when more items are typed (owner report 20
 	await expect(picked).toBeHidden();
 });
 
+test('an item removed with X stays away while more is typed (2026-12-25)', async ({
+	page
+}, testInfo) => {
+	await signedInAs(page, `Silinen ${testInfo.project.name}`);
+	await page.goto('/log');
+	await page.getByRole('button', { name: 'Type it' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Type what you ate' });
+	const text = sheet.getByLabel('You typed');
+	const quick = sheet.getByRole('region', { name: 'Calories only' });
+	await text.fill('1 banana, 120 kcal snack');
+	await expect(quick).toBeVisible();
+	await sheet.getByRole('button', { name: 'Remove Calories only' }).click();
+	await expect(quick).toBeHidden();
+	await text.fill('1 banana, 120 kcal snack, 2 glasses of water');
+	await expect(sheet.getByRole('region', { name: 'Water' })).toBeVisible();
+	await expect(quick).toBeHidden();
+
+	// Said twice, removed once: one is left. Said differently, it is wanted after all.
+	await text.fill('1 banana, 120 kcal snack, 2 glasses of water, 120 kcal snack');
+	await expect(quick).toHaveCount(1);
+	await text.fill('1 banana, 130 kcal snack');
+	await expect(quick).toHaveCount(1);
+	await expect(quick).toContainText('130');
+
+	// A comma after a removed food starts a new item, so the two never become one.
+	await sheet.getByRole('button', { name: 'Remove Banana' }).click();
+	await text.fill('1 banana, whole milk');
+	await expect(sheet.getByRole('region', { name: /milk/i })).toBeVisible();
+	await expect(sheet.getByRole('region', { name: /banana/i })).toBeHidden();
+});
+
+test('an item already saved does not come back when another one failed (2026-12-25)', async ({
+	page
+}, testInfo) => {
+	test.skip(testInfo.project.name !== 'desktop-chromium', 'needs Chromium request routing');
+	await signedInAs(page, `Yarım ${testInfo.project.name}`);
+	await page.goto('/log');
+	await page.getByRole('button', { name: 'Type it' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Type what you ate' });
+	const text = sheet.getByLabel('You typed');
+	const water = '**/api/v1/body/water';
+	await page
+		.context()
+		.route(water, (route) =>
+			route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"error"}' })
+		);
+	await text.fill('120 kcal snack, 2 glasses of water');
+	await sheet.getByRole('button', { name: /^Log 2 to/ }).click();
+	await expect(sheet).toContainText('Some items could not be saved');
+	await expect(sheet.getByRole('region', { name: 'Calories only' })).toBeHidden();
+
+	await page.context().unroute(water);
+	await text.fill('120 kcal snack, 2 glasses of water, 200 kcal');
+	await expect(sheet.getByRole('region', { name: 'Calories only' })).toHaveCount(1);
+	await sheet.getByRole('button', { name: /^Log 2 to/ }).click();
+	await expect(sheet).toBeHidden();
+	const date = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
+	const day = await apiAs<{ entries: { nutrients: { energy_kcal?: { value: number } } }[] }>(
+		page,
+		'GET',
+		`/api/v1/diary/${date}`
+	);
+	expect(day.entries.map((e) => e.nutrients.energy_kcal!.value).sort()).toEqual([120, 200]);
+});
+
 test('Create it as food makes the food on top, then logs it with everything else kept', async ({
 	page
 }, testInfo) => {
