@@ -22,6 +22,25 @@ all be rebuilt. Tried on PostgreSQL 19.0 on 2026-12-25 (nothing committed): the 
 the off-site restore test pass, and a dump of the development database restored with equal row counts in 51 tables. Not
 tried on 19: the browser tests, the other image tests, real data.
 
+### PostgreSQL major upgrade: proposal (2026-12-25, waits for the owner's go)
+
+Trial with invented data, 18.7 to 19.0, in a throwaway image (nothing kept):
+
+- `pg_upgrade` works on obur's database (about 2 s for 34 MB). `pg_trgm`, checksums and collation version carry over.
+- It writes to the old folder, even with `--check`. So: copy the 18 folder, convert the copy with `--link`. The
+  original then stayed byte for byte the same, and only one extra copy of the data is needed on disk.
+- `pg_hba.conf` needs a temporary file for the conversion (obur uses `peer`), and `archive_mode=off`.
+- `pgbackrest stanza-upgrade` keeps the 18 backups in the same repository. After it, an 18 backup restored with the 18
+  programs and converted again. `PGBACKREST_PG1_PATH` must name the folder being restored.
+- Trap: `claim_local_repository` moves the local backups aside when the system identifier differs, and `pg_upgrade`
+  gives a new one. `stanza-upgrade` must come first.
+- Both versions in one image: +49 MB.
+
+Proposed: a build argument chooses the version, 18 stays the default until 19.1; a start with 18 data on a 19 image
+takes a backup, converts a copy, checks it, takes a new full backup, and only then moves the 18 folder aside (an older
+image must not open it as current data). Each step is written to disk, as a restore does. Not tried: the off-site
+store away during the upgrade, an interruption, a full disk, real data.
+
 ### "Type it" keeps what was chosen (2026-12-25, unreleased)
 
 Owner report: a food picked and its unit were lost when another item was typed. Two causes, both fixed: a row was
