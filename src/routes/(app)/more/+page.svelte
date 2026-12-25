@@ -36,5 +36,6 @@
 		reminders={data.pushKey !== null}
 		newerVersion={data.more?.newerVersion}
 		deletionsToCopy={data.more?.deletionsToCopy}
+		backupProblem={data.backupProblem}
 	/>
 </main>

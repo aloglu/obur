@@ -1478,6 +1478,7 @@
 	"members_updates_unreachable": "GitHub couldn't be reached",
 	"members_updates_newer": "Version {version} is available",
 	"members_updates_how": "How to update",
+	"more_server_backup": "Backup problem",
 	"more_server_update": "Update available",
 	"more_server_copy_list": "Copy the deleted accounts",
 	"members_personal_keys": "Personal AI keys",

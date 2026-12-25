@@ -8,7 +8,7 @@ No rush, and the owner is the only user: 1.0.0 should be robust and last. In thi
 
 1. "Type it" loses what was chosen: **done**, see below.
 2. The restore page in the person's language, and ShellCheck: **done**, see below.
-3. A mark in More for admins when backups have a problem. Show the owner pictures first; they choose.
+3. A mark for admins when backups have a problem: **done**, see below.
 4. Polish the public docs (the list is under "To do when work resumes").
 5. An automatic PostgreSQL major upgrade in the `obur` container: a backup before it, a safe return to 18 if it fails.
    The new part is written in TypeScript. A separate plan for the existing Bash scripts goes to the owner after it.
@@ -46,7 +46,14 @@ Still open there: "Mix" for "Miks" asks each time (below).
   the web app's user cannot read the worker's settings could miss a match; corrected, and shown to find one.
 - Smoke and restore-again tests pass. The other image tests were not run for this.
 
-**Next:** step 3, pictures of the backup mark for the owner.
+### Backup problem mark (2026-12-25, unreleased)
+
+The owner chose from pictures: a warning on More's Server row and a dot on the More tab (`docs/ui.md`, "Members and
+Server"). The account data every page shares says whether there is a problem, for admins only. `backup-mark.e2e.ts` runs
+it against a server whose last backup is long ago, for an admin and a member. Unit tests, type check, lint, and the
+browser tests for the mark, the shell, updates and accessibility pass. Not built: a phone notification for it.
+
+**Next:** step 4, the public docs.
 
 ## Tests on every push to main (2026-12-24, owner's go)
 

@@ -7,6 +7,8 @@ import { goals } from '#lib/server/goals.ts';
 import { catalog, recipes } from '#lib/server/catalog.ts';
 import { diary, savedMeals } from '#lib/server/diary.ts';
 import { updates } from '#lib/server/updates.ts';
+import { backupReport } from '#lib/server/backup-status.ts';
+import { needsAttention } from '#lib/shared/backup-health.ts';
 import { maintainOffer } from '#lib/shared/goals.ts';
 import { localDate } from '#lib/shared/diary-rules.ts';
 import type { StoredAchievement } from '#lib/server/modules/progress/index.ts';
@@ -32,7 +34,7 @@ export const load: LayoutServerLoad = async ({ locals, depends, parent }) => {
 	};
 	// The parts below are independent, so they are read at the same time (2026-11-23 Gemini audit 2, H10: four
 	// waves, one after another). A part that fails only leaves out what it shows.
-	const [celebrate, offer, more, sources] = await Promise.all([
+	const [celebrate, offer, more, sources, backupProblem] = await Promise.all([
 		// Achievements reached in the last few days and not yet celebrated. A celebration must never stop a page from
 		// opening, so a failure here only means no toast.
 		normal
@@ -117,7 +119,9 @@ export const load: LayoutServerLoad = async ({ locals, depends, parent }) => {
 					speak: config.speechUrl !== null ? ('server' as const) : null,
 					scan: config.ocrUrl !== null ? ('server' as const) : null,
 					keysAllowed: false
-				}
+				},
+		// Backups need an admin's attention: More's tab and its Server row say so, on every page.
+		normal?.role === 'admin' ? backupReport().then(needsAttention) : false
 	]);
 	const { maintainAtKg, goalPace } = offer;
 	const { speak: speakSource, scan: scanSource, keysAllowed } = sources;
@@ -139,6 +143,7 @@ export const load: LayoutServerLoad = async ({ locals, depends, parent }) => {
 		/** The reached goal weight (kg) when switching to maintenance is on offer; otherwise null. */
 		maintainAtKg,
 		goalPace,
-		more
+		more,
+		backupProblem
 	};
 };

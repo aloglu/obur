@@ -112,3 +112,17 @@ export function assessBackups(
 		lastOffsiteRestoreCheckAt: status?.lastOffsiteRestoreCheck?.at ?? null
 	};
 }
+
+/**
+ * Whether the app points an admin to Server (the warning on More's Server row and the dot on the More tab; owner,
+ * 2026-12-25). Not for what is the installation's choice (no off-site copy) or was never due yet: a new installation
+ * waits up to a week for its first restore check. The Server page states those too.
+ */
+export function needsAttention(report: BackupReport): boolean {
+	return report.problems.some((p) => {
+		if (p === 'not_configured' || p === 'no_offsite') return false;
+		if (p === 'restore_check_stale') return report.lastRestoreCheckAt !== null;
+		if (p === 'offsite_restore_stale') return report.lastOffsiteRestoreCheckAt !== null;
+		return true;
+	});
+}

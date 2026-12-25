@@ -1,0 +1,10 @@
+{
+	"offsiteConfigured": false,
+	"lastBackup": {
+		"at": "2026-01-01T02:00:00Z",
+		"type": "diff",
+		"ok": true,
+		"repos": { "1": true }
+	},
+	"lastSuccessfulBackupAt": "2026-01-01T02:00:00Z"
+}

@@ -14,7 +14,12 @@
 	import Celebration from '../achievements/Celebration.svelte';
 	import Toast from './Toast.svelte';
 
-	let { children }: { children: Snippet } = $props();
+	interface Props {
+		children: Snippet;
+		/** Backups need an admin's attention: a dot on More, on every page. */
+		backupProblem?: boolean;
+	}
+	let { children, backupProblem = false }: Props = $props();
 
 	// The tab bar follows the tap: the page being opened counts as the current one, before it has arrived.
 	const path = $derived(navigating.to?.url.pathname ?? page.url.pathname);
@@ -49,6 +54,21 @@
 		active ? 'text-accent' : 'text-muted'
 	];
 </script>
+
+{#snippet moreIcon()}
+	<span class="relative inline-flex">
+		<Ellipsis size={22} aria-hidden="true" />
+		{#if backupProblem}
+			<span
+				data-testid="more-dot"
+				class="absolute -top-px -right-[5px] size-2.5 rounded-full bg-warn ring-2 ring-surface"
+			></span>
+		{/if}
+	</span>
+{/snippet}
+{#snippet moreNote()}
+	{#if backupProblem}<span class="sr-only">{m.more_server_backup()}</span>{/if}
+{/snippet}
 
 <div
 	class="min-h-dvh desk:grid desk:grid-cols-[72px_minmax(0,1fr)] wide:grid-cols-[232px_minmax(0,1fr)]"
@@ -97,9 +117,8 @@
 				href={resolve('/(app)/more')}
 				class={sideItem(moreActive)}
 				aria-current={is('/more') ? 'page' : undefined}
-				><Ellipsis size={22} aria-hidden="true" /><span class="sr-only wide:not-sr-only"
-					>{m.nav_more()}</span
-				></a
+				>{@render moreIcon()}<span class="sr-only wide:not-sr-only">{m.nav_more()}</span
+				>{@render moreNote()}</a
 			>
 		</nav>
 	</div>
@@ -145,7 +164,7 @@
 		href={resolve('/(app)/more')}
 		class={tabItem(moreActive)}
 		aria-current={is('/more') ? 'page' : undefined}
-		><Ellipsis size={22} aria-hidden="true" />{m.nav_more()}</a
+		>{@render moreIcon()}{m.nav_more()}{@render moreNote()}</a
 	>
 </nav>
 

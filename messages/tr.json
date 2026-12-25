@@ -1478,6 +1478,7 @@
 	"members_updates_unreachable": "GitHub'a ulaşılamadı",
 	"members_updates_newer": "{version} sürümü çıktı",
 	"members_updates_how": "Nasıl güncellenir",
+	"more_server_backup": "Yedekleme sorunu",
 	"more_server_update": "Güncelleme var",
 	"more_server_copy_list": "Silinen hesapları kopyala",
 	"members_personal_keys": "Kişisel yapay zekâ anahtarları",

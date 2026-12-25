@@ -90,6 +90,8 @@ export default defineConfig({
 				SPEECH_URL: '',
 				LABELS_URL: '',
 				PUBLIC_ORIGIN: NO_ADDONS,
+				// Its last backup is long ago, so an admin is told (backup-mark.e2e.ts).
+				OBUR_STATUS_DIR: 'tests/e2e/backup-problem',
 				PORT: String(PORT + 3),
 				HOST: '127.0.0.1'
 			}

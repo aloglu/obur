@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessBackups, type BackupStatusFile } from './backup-health.ts';
+import { assessBackups, needsAttention, type BackupStatusFile } from './backup-health.ts';
 
 const now = new Date('2026-10-29T12:00:00Z');
 const healthy: BackupStatusFile = {
@@ -108,5 +108,32 @@ describe('assessBackups', () => {
 		expect(waiting('2026-10-29T09:00:00Z', '2026-10-29T10:00:00Z')).toEqual(['offsite_gap']);
 		const drained = { waiting: 0, oldestAt: null, gapAt: null };
 		expect(assessBackups({ ...healthy, offsiteQueue: drained }, now, true).problems).toEqual([]);
+	});
+});
+
+describe('needsAttention', () => {
+	const marked = (status: BackupStatusFile | null, deployed = true) =>
+		needsAttention(assessBackups(status, now, deployed));
+
+	it('is quiet when all is fine, without an off-site copy, and in development', () => {
+		expect(marked(healthy)).toBe(false);
+		expect(marked({ ...healthy, offsiteConfigured: false })).toBe(false);
+		expect(marked(null, false)).toBe(false);
+	});
+
+	it('waits for the first restore check of a new installation, not for a later one', () => {
+		expect(
+			marked({ ...healthy, lastRestoreCheck: undefined, lastOffsiteRestoreCheck: undefined })
+		).toBe(false);
+		const old = { at: '2026-10-10T01:00:00Z', ok: true, detail: 'fine' };
+		expect(marked({ ...healthy, lastRestoreCheck: old })).toBe(true);
+		expect(marked({ ...healthy, lastOffsiteRestoreCheck: old })).toBe(true);
+	});
+
+	it('speaks up for a missed backup, a failed first check and a status it cannot read', () => {
+		expect(marked({ ...healthy, lastSuccessfulBackupAt: '2026-10-27T12:00:00Z' })).toBe(true);
+		const failed = { at: '2026-10-29T01:00:00Z', ok: false, detail: 'no' };
+		expect(marked({ ...healthy, lastRestoreCheck: failed })).toBe(true);
+		expect(marked(null)).toBe(true);
 	});
 });

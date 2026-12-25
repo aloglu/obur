@@ -143,6 +143,6 @@
 	});
 </script>
 
-<AppShell>
+<AppShell backupProblem={data.backupProblem}>
 	{@render children()}
 </AppShell>

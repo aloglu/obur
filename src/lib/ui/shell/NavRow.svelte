@@ -1,8 +1,15 @@
 <script lang="ts">
-	// A row that opens another page, showing its current value when it has one.
+	// A row that opens another page, showing its current value when it has one; `warn` shows it as a warning.
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 
-	let { href, label, value }: { href: string; label: string; value?: string | number } = $props();
+	interface Props {
+		href: string;
+		label: string;
+		value?: string | number;
+		warn?: boolean;
+	}
+	let { href, label, value, warn = false }: Props = $props();
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- every caller passes resolve(...) -->
@@ -14,7 +21,16 @@
 	<span
 		class="ml-auto flex min-w-0 items-center gap-1 text-right text-[0.875rem] font-medium text-muted tabular-nums"
 	>
-		{#if value !== undefined}{value}{/if}
+		{#if value !== undefined && warn}
+			<span class="flex items-center gap-1.5 font-[650] text-warn"
+				><TriangleAlert
+					size={16}
+					strokeWidth={2.2}
+					aria-hidden="true"
+					class="shrink-0"
+				/>{value}</span
+			>
+		{:else if value !== undefined}{value}{/if}
 		<ChevronRight size={20} aria-hidden="true" />
 	</span>
 </a>
