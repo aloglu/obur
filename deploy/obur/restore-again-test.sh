@@ -102,6 +102,9 @@ archived
 before=$(timelines)
 out=$(restore start) || fail "start: $out"
 restored_and_writing "before the cancel"
+# The closed page speaks the person's language (it was always English until 2026-12-25).
+[[ $(docker exec "$name" node -e "fetch('http://127.0.0.1:3000/', { headers: { cookie: 'obur_lang=tr' } }).then((r) => r.text()).then(console.log)") == *'<html lang="tr">'*'geri yükleniyor'* ]] ||
+	fail "the 'being restored' page is not in Turkish for someone who uses Turkish"
 has before-cancel || fail "the restored database misses a row archived before the restore"
 since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 out=$(restore cancel) || fail "cancel: $out"

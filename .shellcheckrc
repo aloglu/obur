@@ -1,0 +1,6 @@
+# For `npm run lint:shell` (scripts/shellcheck.sh).
+external-sources=true
+# `check && check || obur_fail`: the last command stops the script, so it is meant to run when either check fails.
+disable=SC2015
+# `$` in single quotes: these are jq programs with jq's own variables.
+disable=SC2016

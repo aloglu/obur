@@ -94,7 +94,7 @@ Verified on 2026-10-25 and 2026-11-07 (Node 24+, npm, Docker). Add commands here
 - Database tests against real PostgreSQL (needs `npm run db:start`; uses a disposable database): `npm run test:db`.
 - Development server: `npm run dev`.
 - Type-check (compiles messages first): `npm run check`.
-- Lint and formatting: `npm run lint`; fix formatting with `npm run format`.
+- Lint and formatting: `npm run lint`; fix formatting with `npm run format`. Shell scripts: `npm run lint:shell` (ShellCheck in Docker; verified 2026-12-25).
 - All Vitest projects (unit, rule and database tests): `npx vitest run` (or `npm run test:unit` for watch mode).
 - End-to-end tests (phone WebKit and desktop Chromium in the official Playwright image, with host networking; needs `npm run db:start`; recreates the `obur_e2e` database each run): `npm run test:e2e`. Passkey journeys run in Chromium only (virtual authenticator). Screenshot baselines live next to the tests; after an intended visual change, regenerate them with `npm run test:e2e -- --update-snapshots` and review the new images before committing. `npm run test:e2e:local` runs desktop Chromium on the host only. Speak also runs in Firefox (`desktop-firefox`, after Chromium); the container has no sound device, so there it is skipped: run `npx playwright test --project=desktop-firefox` on the host (needs `npm run db:start`; verified 2026-11-23).
 - Production build: `npm run build`.

@@ -75,9 +75,10 @@ obur_env() {
 	obur_offsite_env
 	obur_secrets
 	local db=127.0.0.1:5432/obur
-	OBUR_ADMIN_URL=postgres://obur_admin:$OBUR_ADMIN_DB_PASSWORD@$db
 	OBUR_MIGRATOR_URL=postgres://obur_migrator:$OBUR_MIGRATOR_DB_PASSWORD@$db
+	# shellcheck disable=SC2034 # read by obur-init, which sources this file
 	OBUR_APP_URL=postgres://obur_app:$OBUR_APP_DB_PASSWORD@$db
+	# shellcheck disable=SC2034
 	OBUR_WORKER_URL=postgres://obur_worker:$OBUR_WORKER_DB_PASSWORD@$db
 }
 

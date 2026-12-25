@@ -7,7 +7,7 @@ Resumable status for obur. Update before each commit. Design: `docs/design.md`; 
 No rush, and the owner is the only user: 1.0.0 should be robust and last. In this order:
 
 1. "Type it" loses what was chosen: **done**, see below.
-2. Restore page `lang` (`src/hooks.server.ts`, always "en"), and ShellCheck for the scripts in `deploy/`.
+2. The restore page in the person's language, and ShellCheck: **done**, see below.
 3. A mark in More for admins when backups have a problem. Show the owner pictures first; they choose.
 4. Polish the public docs (the list is under "To do when work resumes").
 5. An automatic PostgreSQL major upgrade in the `obur` container: a backup before it, a safe return to 18 if it fails.
@@ -32,6 +32,17 @@ The full browser suite runs on GitHub with the push.
 
 Still open there: "Mix" for "Miks" asks each time (below). Seen, not changed: an item removed with X comes back when
 the text is changed afterwards, because its words are still in the text.
+
+### Restore page language and ShellCheck (2026-12-25, unreleased)
+
+- The "being restored" page was always English, text and `lang`, also for people who use Turkish: it is answered before
+  the language is picked. It now picks it itself; `restore-again-test.sh` checks it.
+- `npm run lint:shell` runs ShellCheck (pinned image) on all 22 shell scripts, also on every push. It found no fault in
+  the scripts that run in obur, only an unused variable (`OBUR_ADMIN_URL`, removed). In `smoke-test.sh`, the check that
+  the web app's user cannot read the worker's settings could miss a match; corrected, and shown to find one.
+- Smoke and restore-again tests pass. The other image tests were not run for this.
+
+**Next:** step 3, pictures of the backup mark for the owner.
 
 ## Tests on every push to main (2026-12-24, owner's go)
 

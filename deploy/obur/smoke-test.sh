@@ -70,8 +70,9 @@ owner() {
 }
 [[ $(owner server.js) == node && $(owner scripts/worker.ts) == obur-worker ]] ||
 	fail "web app runs as $(owner server.js), worker as $(owner scripts/worker.ts)"
-docker exec -u node "$name" bash -c "for p in /proc/[0-9]*; do grep -qa scripts/worker.ts \$p/cmdline 2>/dev/null && cat \$p/environ; done" \
-	2>/dev/null | grep -qa VAPID_PRIVATE_KEY && fail "the web app's user can read the worker's settings"
+# Read whole before the search: with pipefail, `| grep -q` can end the reading early and hide a match (ShellCheck SC2337).
+worker_settings=$(docker exec -u node "$name" bash -c "for p in /proc/[0-9]*; do grep -qa scripts/worker.ts \$p/cmdline 2>/dev/null && tr '\0' '\n' <\$p/environ; done" 2>/dev/null || true)
+[[ $worker_settings != *VAPID_PRIVATE_KEY* ]] || fail "the web app's user can read the worker's settings"
 if docker exec -u node "$name" psql -h 127.0.0.1 -U obur_admin -d obur -c 'select 1' </dev/null >/dev/null 2>&1; then
 	fail "the app's user reached the database as administrator"
 fi

@@ -23,14 +23,13 @@ const cookieOf = (header: string | null, name: string) =>
 		?.slice(name.length + 1);
 
 // The account's or this device's last language (cookie), else the phone's (shared/languages.ts).
-defineCustomServerStrategy('custom-obur', {
-	getLocale: (request) =>
-		pickLanguage(
-			cookieOf(request?.headers.get('cookie') ?? null, LANGUAGE_COOKIE),
-			request?.headers.get('accept-language'),
-			config.languages
-		)
-});
+const languageOf = (request?: Request) =>
+	pickLanguage(
+		cookieOf(request?.headers.get('cookie') ?? null, LANGUAGE_COOKIE),
+		request?.headers.get('accept-language'),
+		config.languages
+	);
+defineCustomServerStrategy('custom-obur', { getLocale: languageOf });
 
 const handleParaglide: Handle = ({ event, resolve }) =>
 	paraglideMiddleware(event.request, ({ request, locale }) => {
@@ -72,9 +71,11 @@ const handleRestore: Handle = ({ event, resolve }) => {
 	const headers = { 'retry-after': '300', 'cache-control': 'no-store' };
 	if (event.url.pathname.startsWith('/api/'))
 		return json({ error: 'restoring' }, { status: 503, headers });
-	const text = m.restore_in_progress();
+	// This runs before the language middleware, so the language is picked here (it was always English, 2026-12-25).
+	const locale = languageOf(event.request);
+	const text = m.restore_in_progress({}, { locale });
 	return new Response(
-		`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>obur</title><p style="font:17px system-ui;margin:3rem 1.5rem">${text}</p></html>`,
+		`<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>obur</title><p style="font:17px system-ui;margin:3rem 1.5rem">${text}</p></html>`,
 		{ status: 503, headers: { ...headers, 'content-type': 'text/html; charset=utf-8' } }
 	);
 };
