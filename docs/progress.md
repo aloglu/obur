@@ -150,7 +150,10 @@ tool in TypeScript. No migration, setting or new command. The user numbers in th
 
 Published 2026-12-26 (prerelease; `latest` stays). Release run green in 38 min: checks (Vitest 1,328), browser tests 381
 passed, 73 skipped, three images, Publish. All three images can be pulled, and the published `obur` image updated rc.14
-data in the test. The owner's server is still on rc.14 until they update it.
+data in the test. The owner's server runs rc.15 since 2026-12-26: all three containers healthy, no error in the log.
+First use of the new backup tool with a real R2 store: `backup now` ended without an error, and `restore-check` read all
+51 tables from the server's copy and from R2, each past its target. Still open: the first backup by the timer (night),
+the first weekly restore check by the timer (Sunday 2026-12-27), and the memory after one and two weeks.
 
 ## Tests on every push to main (2026-12-24, owner's go)
 
