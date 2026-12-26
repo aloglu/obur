@@ -148,6 +148,10 @@ tool in TypeScript. No migration, setting or new command. The user numbers in th
 - Not in this release: PostgreSQL 19; "Mix" asks each time; a phone notification for backup problems. Not tested: the
   new backup tool with a real R2 store, and for days.
 
+Published 2026-12-26 (prerelease; `latest` stays). Release run green in 38 min: checks (Vitest 1,328), browser tests 381
+passed, 73 skipped, three images, Publish. All three images can be pulled, and the published `obur` image updated rc.14
+data in the test. The owner's server is still on rc.14 until they update it.
+
 ## Tests on every push to main (2026-12-24, owner's go)
 
 `release.yml` also runs the checks and the browser tests on a push to `main`. The images are built, tested and
