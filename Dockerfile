@@ -12,7 +12,7 @@ COPY . .
 RUN DATABASE_URL=postgres://build:build@localhost/build PUBLIC_ORIGIN=https://build.invalid \
 	WEBAUTHN_RP_ID=build.invalid npm run build \
 	&& npm prune --omit=dev --no-audit --no-fund \
-	&& find src/lib/server src/lib/shared \( -name '*.test.ts' -o -name 'fixtures.ts' \) -delete \
+	&& find src/lib/server src/lib/shared scripts/backup \( -name '*.test.ts' -o -name 'fixtures.ts' \) -delete \
 	&& find drizzle/meta -name '*_snapshot.json' -delete
 # Above: tests, their fixtures and drizzle-kit's schema snapshots stay in Git, not in the image; migrations need only the SQL and the
 # journal (db/migrator.ts).
@@ -71,6 +71,7 @@ COPY --from=build /app/server.js ./server.js
 COPY --from=build /app/scripts/admin-recovery-link.ts /app/scripts/admin-setup-link.ts /app/scripts/curated-load.ts \
 	/app/scripts/db-bootstrap.ts /app/scripts/jobs-setup.ts /app/scripts/migrate.ts /app/scripts/pg-upgrade.ts \
 	/app/scripts/worker.ts ./scripts/
+COPY --from=build /app/scripts/backup ./scripts/backup
 COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/src/lib/server ./src/lib/server
 COPY --from=build /app/src/lib/shared ./src/lib/shared

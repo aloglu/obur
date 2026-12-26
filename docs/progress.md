@@ -12,7 +12,8 @@ No rush, and the owner is the only user: 1.0.0 should be robust and last. In thi
 4. Polish the public docs: **done**, see below; the README has its picture
    (`assets/readme/screens.png`; `tests/e2e/readme-picture.e2e.ts` makes it again).
 5. An automatic PostgreSQL major upgrade in the `obur` container: **done**: built and rehearsed on a copy of the
-   owner's data, see below. A separate plan for the existing Bash scripts goes to the owner after it.
+   owner's data, see below. The plan for the Bash scripts (owner's go, 2026-12-26) is **done** too:
+   root trusts only its own files, and the backup script is TypeScript; the other scripts stay until after 1.0.0.
 6. Move to PostgreSQL 19.1 (planned for 2027-02-11), the owner's server first. The month of daily use then counts
    again from that day. The image keeps the programs of 18, so backups made on 18 stay restorable.
 7. 1.0.0 after that month.
@@ -39,6 +40,21 @@ Look at each one again shortly before the release, and write the date and the re
 | `npm audit`, the base images (Node, PostgreSQL, Debian) and the workflow's actions are current | A 1.0.0 stays installed for long. | open |
 | The month of daily use on 19.1 without a serious fault | The owner's rule for 1.0.0. | starts with the move |
 | Open questions: "Mix" asks each time; a phone notification for backup problems (not built) | Decide: build, or leave out on purpose. | open |
+
+### The backup script in TypeScript (2026-12-26, unreleased)
+
+`scripts/backup/` replaces the Bash in `deploy/obur/obur-backup`, which now only starts it. Commands, log lines, files and
+settings are the same. See `docs/design.md`, "The backup tool is TypeScript". 17 unit tests cover what the timer does when.
+
+- Passed, tests unchanged: smoke, privilege, off-site, off-site restore, restore again, interruption, updates from rc.14
+  and beta.19 (PostgreSQL 18); smoke, off-site, off-site restore, restore again and the 15 upgrade cases (19.0).
+  Vitest: 1,328 passed.
+- Tried by hand: the tool killed during a restore check (a restore still waits for pgBackRest, and the next check removes
+  the copy), the timer killed (it starts again), a damaged status file, and a store that does not answer.
+- One difference on purpose: a check removes only this user's own old copies in `/tmp`.
+- `npm run check` now reads `scripts/` too. `label-eval.ts` and `voice-eval.ts` are left out: they have type errors, and
+  `voice-eval.ts` still expects an older form of a weight. Correct them before the next measurement.
+- **Not tested:** a real R2 store; days of running (memory over time).
 
 ### Root trusts only its own files (2026-12-26, unreleased)
 

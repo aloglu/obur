@@ -4,6 +4,13 @@
 		"strict": true,
 		"types": ["$app/types", "node"]
 	},
-	"include": ["src", "tests", "vite.config.ts", "playwright.config.ts", "drizzle.config.ts"],
-	"exclude": ["src/service-worker.ts"]
+	"include": [
+		"src",
+		"scripts",
+		"tests",
+		"vite.config.ts",
+		"playwright.config.ts",
+		"drizzle.config.ts"
+	],
+	"exclude": ["src/service-worker.ts", "scripts/label-eval.ts", "scripts/voice-eval.ts"]
 }

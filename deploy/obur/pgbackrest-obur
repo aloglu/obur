@@ -2,5 +2,5 @@
 # pgBackRest with obur's settings, for archive_command (which must name pgbackrest).
 case ${1:-} in
 archive-push) exec obur-backup archive-push "$2" ;;
-*) exec obur-backup pgbackrest "$@" ;;
+*) exec pgbackrest "$@" ;;
 esac
