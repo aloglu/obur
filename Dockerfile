@@ -27,15 +27,17 @@ FROM ${PG_IMAGE}
 LABEL org.opencontainers.image.source="https://github.com/aloglu/obur" \
 	org.opencontainers.image.licenses="MIT AND ISC AND Apache-2.0 AND BSD-3-Clause AND MPL-2.0 AND 0BSD AND Unlicense AND CC-BY-SA-4.0 AND OFL-1.1 AND PostgreSQL" \
 	org.opencontainers.image.description="obur: calorie, weight and water tracker (web app, worker, PostgreSQL and backups); notices at /third-party-notices.txt"
+# The app's own users have numbers that nobody on a server has: with 1000, the web app would own a data folder that the
+# server's first person made (2026-12-26, deploy/obur/privilege-test.sh).
 # Every version since 18 comes along (about 50 MB each), because converting a database needs both its programs and the
 # new ones, and a backup made with an older version must stay restorable.
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends pgbackrest jq ca-certificates tini \
 		$(for major in $(seq 18 $((PG_MAJOR - 1))); do echo "postgresql-$major"; done) \
 	&& rm -rf /var/lib/apt/lists/* \
-	&& useradd --uid 1000 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin node \
-	&& useradd --uid 1001 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin obur-worker \
-	&& useradd --uid 1002 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin obur-ops \
+	&& useradd --uid 47100 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin node \
+	&& useradd --uid 47101 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin obur-worker \
+	&& useradd --uid 47102 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin obur-ops \
 	&& install -d -o postgres -g postgres -m 700 /var/lib/pgbackrest /tmp/pgbackrest
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 # Node.js's own licence travels with its binary; obur's licence and the bundled packages' notices are in /app

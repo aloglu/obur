@@ -139,6 +139,10 @@ jobs:
       - name: Smoke test
         if: matrix.image == 'obur'
         run: deploy/obur/smoke-test.sh obur:test
+      # None of obur's own users can become root through the data folder, whoever owns it on the server (2026-12-26).
+      - name: Privilege test
+        if: matrix.image == 'obur'
+        run: deploy/obur/privilege-test.sh obur:test
       - name: Off-site outage test
         if: matrix.image == 'obur'
         run: deploy/obur/offsite-test.sh obur:test

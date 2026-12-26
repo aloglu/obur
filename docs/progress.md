@@ -22,6 +22,29 @@ all be rebuilt. Tried on PostgreSQL 19.0 on 2026-12-25 (nothing committed): the 
 the off-site restore test pass, and a dump of the development database restored with equal row counts in 51 tables. Not
 tried on 19: the browser tests, the other image tests, real data.
 
+### Check before 1.0.0 (owner asked for this list, 2026-12-26)
+
+Look at each one again shortly before the release, and write the date and the result here.
+
+| What | Why | State |
+| --- | --- | --- |
+| pgBackRest: is it still maintained, and by more than one person? | It stopped in April 2026 and went on with sponsors; one lead maintainer. All backups depend on it. If it stops again: plan a change (WAL-G and Barman are the known others, neither tried). | 2.60.1 of 2026-11-16 seen on its news page |
+| pgBackRest: does it name PostgreSQL 19 (final) as supported? | On 2026-12-25 its notes named only the test versions of 19. Our tests pass on 19.0. | open |
+| PostgreSQL 19.1: is it out, and what do its notes say about upgrades, indexes and `pg_trgm`? | Planned for 2027-02-11. An index can need a rebuild (as with 18.7, migration 0061). | open |
+| The upgrade rehearsal again with 19.1, on a copy of the owner's data | The first was with 19.0. | open |
+| Off-site copy (real R2) after the upgrade: backup, restore check | So far a folder stood in for it. | open |
+| Signing in with a passkey, and Speak, Scan and Type it, on 19 on the real iPhone | Only automatic browser tests so far. | open |
+| Somebody follows `docs/restore.md` from start to end | It was rewritten on 2026-12-25; only its commands are tested. | open |
+| A fresh install by `docs/install/docker.md`, and `for-ai-agents.md` against the commands and log lines | Required before each release. | open |
+| `npm audit`, the base images (Node, PostgreSQL, Debian) and the workflow's actions are current | A 1.0.0 stays installed for long. | open |
+| The month of daily use on 19.1 without a serious fault | The owner's rule for 1.0.0. | starts with the move |
+| Open questions: "Mix" asks each time; a phone notification for backup problems (not built) | Decide: build, or leave out on purpose. | open |
+
+### Root trusts only its own files (2026-12-26, unreleased)
+
+See `docs/design.md`, "What root trusts in the container". New image test `deploy/obur/privilege-test.sh`; it fails when any
+one of the six protections is removed (tried each). All other image tests pass.
+
 ### PostgreSQL major upgrade (built 2026-12-26, unreleased)
 
 Design: `docs/design.md`, "PostgreSQL major upgrades". `scripts/pg-upgrade.ts` does the work; `env.sh`, `obur-init`,

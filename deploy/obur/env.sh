@@ -67,12 +67,30 @@ obur_secrets() {
 	if ! grep -q '^OBUR_SECRETS_KEY=' "$OBUR_SECRETS"; then
 		echo "OBUR_SECRETS_KEY=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')" >>"$OBUR_SECRETS"
 	fi
-	# Read as plain shell settings, not exported: each process gets only what it needs, passed by name (the
-	# database and the backup tool had every password and key in their environment; 2026-11-22 Gemini audit, G22).
-	# shellcheck source=/dev/null
-	. "$OBUR_SECRETS"
+	# Not exported: each process gets only what it needs, passed by name (the database and the backup tool had every
+	# password and key in their environment; 2026-11-22 Gemini audit, G22).
+	obur_read_secrets
 	VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-$OBUR_VAPID_PUBLIC_KEY}
 	VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-$OBUR_VAPID_PRIVATE_KEY}
+}
+
+# Read as text, never run: this is root, and nothing in the data folder may tell it what to do (2026-12-26). Lines are
+# NAME=value, as written above; quotes around a value, comments and empty lines are fine.
+obur_read_secrets() {
+	local line number=0 name
+	while IFS= read -r line || [[ -n $line ]]; do
+		number=$((number + 1))
+		line=${line%$'\r'}
+		[[ $line =~ ^[[:space:]]*(#.*)?$ ]] && continue
+		# The line itself is not shown: it can be a password.
+		[[ $line =~ ^(OBUR_[A-Z_]+)=(\"([A-Za-z0-9_+/=-]*)\"|\'([A-Za-z0-9_+/=-]*)\'|([A-Za-z0-9_+/=-]*))$ ]] ||
+			obur_fail "line $number of data/secrets/obur.env is not a setting (NAME=value): correct it, or put your copy of the file back"
+		name=${BASH_REMATCH[1]}
+		printf -v "$name" '%s' "${BASH_REMATCH[3]}${BASH_REMATCH[4]}${BASH_REMATCH[5]}"
+	done <"$OBUR_SECRETS"
+	for name in OBUR_{ADMIN,MIGRATOR,APP,WORKER}_DB_PASSWORD OBUR_SECRETS_KEY OBUR_VAPID_{PUBLIC,PRIVATE}_KEY; do
+		[[ -n ${!name:-} ]] || obur_fail "data/secrets/obur.env has no $name: put your copy of the file back"
+	done
 }
 
 obur_env() {
@@ -198,14 +216,23 @@ restore_set() {
 	else
 		set --
 	fi
-	local current='{}'
+	local current='{}' next
 	[[ -s $RESTORE_STATE ]] && current=$(cat "$RESTORE_STATE")
-	jq --arg step "$step" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$@" \
-		"($filter) + {step: \$step, (\$step + \"At\"): \$at}" <<<"$current" >"$RESTORE_STATE.new"
-	chmod 644 "$RESTORE_STATE.new"
-	sync "$RESTORE_STATE.new"
-	mv "$RESTORE_STATE.new" "$RESTORE_STATE"
-	sync "$OBUR_STATUS_DIR"
+	next=$(jq --arg step "$step" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$@" \
+		"($filter) + {step: \$step, (\$step + \"At\"): \$at}" <<<"$current")
+	# As the folder's own user: as root, this would write through a link that user made to any file (2026-12-26).
+	gosu postgres bash -euc 'umask 022; rm -f "$1.new"; printf "%s\n" "$2" >"$1.new"; sync "$1.new"; mv "$1.new" "$1"; sync "$(dirname "$1")"' \
+		- "$RESTORE_STATE" "$next"
+}
+
+# Where a restore put the database from before, or nothing. Only a name that `restore start` gives: root moves this
+# folder, and the state is in a folder that the database's user can write.
+restore_aside() {
+	local aside
+	aside=$(restore_field aside)
+	[[ -z $aside || $aside =~ ^/data/postgres-before-restore-[0-9]{8}-[0-9]{6}$ ]] ||
+		obur_fail "the restore's state (data/status/restore.json) names a folder obur did not make, so nothing was changed"
+	echo "$aside"
 }
 
 restore_clear() {

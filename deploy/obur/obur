@@ -43,8 +43,7 @@ restore_lock() {
 
 # The backup scheduler checks the backups when obur is open again (obur-backup, CHECK_DUE).
 check_backups_soon() {
-	touch "$OBUR_STATUS_DIR/restore-check-due"
-	chown postgres:postgres "$OBUR_STATUS_DIR/restore-check-due"
+	gosu postgres touch "$OBUR_STATUS_DIR/restore-check-due" || true # the weekly check still comes
 	sync "$OBUR_STATUS_DIR"
 }
 
@@ -52,7 +51,12 @@ check_backups_soon() {
 clear_database() { rm -rf /data/postgres/[0-9]*/docker; }
 
 # Where a database folder belongs: a restore from the backups can bring back another version than the one before it.
-home_of() { database_home "$(cat "$1/PG_VERSION" 2>/dev/null || echo "$PG_MAJOR")"; }
+home_of() {
+	local version
+	version=$(cat "$1/PG_VERSION" 2>/dev/null || true)
+	[[ $version =~ ^[0-9]+$ ]] || version=$PG_MAJOR
+	database_home "$version"
+}
 
 stop_for_restore() {
 	echo "obur: stopping obur for the restore ..."
@@ -87,7 +91,7 @@ restore_start() {
 	else
 		echo "obur: an earlier restore did not complete (it stopped at '$step'); starting it again"
 	fi
-	aside=$(restore_field aside)
+	aside=$(restore_aside)
 	checkpoint start-prepared
 	if [[ $step == preparing ]]; then
 		# A rename within /data is all or nothing: the database is either still in place or wholly at `aside`.
@@ -124,13 +128,14 @@ restore_start() {
 place_restored() {
 	local version
 	version=$(cat "$PGDATA/PG_VERSION") || return 1
+	[[ $version =~ ^[0-9]+$ ]] || return 1
 	[[ $version != "$PG_MAJOR" ]] || return 0
 	if [[ ! -x /usr/lib/postgresql/$version/bin/postgres ]]; then
 		echo "obur: this backup is from PostgreSQL $version, which this obur (PostgreSQL $PG_MAJOR) cannot run: use a newer obur" >&2
 		return 1
 	fi
-	install -d -o postgres -g postgres -m 700 "/data/postgres/$version"
-	mv "$PGDATA" "$(database_home "$version")"
+	gosu postgres mkdir -p -m 700 "/data/postgres/$version"
+	gosu postgres mv "$PGDATA" "$(database_home "$version")"
 	sync /data
 	echo "obur: this backup is from PostgreSQL $version; obur upgrades it to PostgreSQL $PG_MAJOR after 'obur restore finish'"
 }
@@ -170,7 +175,7 @@ restore_finish() {
 	obur-restore finish "$@"
 	checkpoint finish-done-unrecorded
 	local aside
-	aside=$(restore_field aside)
+	aside=$(restore_aside)
 	# Not cleared here: obur-init stops the web app, sets up the restored database's roles and upgrades it, and only
 	# then clears the step and reopens, so no request reaches it before (2026-11-23 verification of G23).
 	check_backups_soon
@@ -188,7 +193,7 @@ restore_cancel() {
 	'' | reopening) obur_fail "no restore is pending (the last one is finished)" ;;
 	finishing) obur_fail "the restore is being finished, so the restored database is the one kept: run 'obur restore finish' again to complete it" ;;
 	esac
-	aside=$(restore_field aside)
+	aside=$(restore_aside)
 	stop_for_restore
 	if [[ $step == preparing && ( -z $aside || ! -d $aside ) ]]; then
 		# Stopped before the move: the database never left its place.

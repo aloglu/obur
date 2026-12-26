@@ -124,7 +124,7 @@ signin_page() {
 }
 signin_page || fail "no sign-in page after cancel"
 # A restore stopped after it noted where the database goes but before it moved it (A04): cancel keeps the database.
-docker exec "$name" bash -c 'echo /data/postgres-before-restore-never-moved >/data/status/restore-aside'
+docker exec "$name" bash -c 'echo /data/postgres-before-restore-20260101-000000 >/data/status/restore-aside'
 out=$(docker exec "$name" obur restore cancel 2>&1) || fail "cancel of a restore stopped before the move: $out"
 [[ $out == *'still in place'* ]] || fail "cancel of a restore stopped before the move: $out"
 ready_again 3 "not ready again after cancelling a restore stopped before the move"

@@ -16,7 +16,6 @@
 # answers "restore in progress" until the restore is finished.
 set -euo pipefail
 
-STATUS_DIR=${OBUR_STATUS_DIR:-/var/lib/obur-status}
 PGDATA=${PGBACKREST_PG1_PATH:?}
 UUID='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -35,11 +34,10 @@ fail() {
 
 start() {
 	if [[ $(id -u) == 0 ]]; then
-		install -d -o postgres -g postgres -m 700 "$(dirname "$PGDATA")" "$PGDATA"
-		install -d -o postgres -g postgres -m 755 "$STATUS_DIR"
 		exec gosu postgres "$0" start "$@"
 	fi
 	if pg_isready -q -h /var/run/postgresql 2>/dev/null; then fail "PostgreSQL is running; use obur restore start"; fi
+	(umask 077 && mkdir -p "$PGDATA")
 	if [[ -n $(ls -A "$PGDATA" 2>/dev/null) ]]; then
 		fail "$PGDATA is not empty; use obur restore start, which moves it aside"
 	fi

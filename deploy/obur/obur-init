@@ -29,7 +29,12 @@ if ! mountpoint -q /data; then
 	fi
 fi
 # The database and the web app run as their own users, who must be able to pass through /data to their folders.
-chmod a+x /data
+# Nobody else may replace what is in it (the sticky bit), also where a NAS lets everyone write; and none of them may own
+# it, which would allow the same (2026-12-26, deploy/obur/privilege-test.sh).
+case $(stat -c %U /data) in
+postgres | node | obur-worker | obur-ops) chown root:root /data ;;
+esac
+chmod a+x,+t /data || chmod a+x /data
 install -d -o postgres -g postgres -m 700 /data/postgres /data/backups /data/offsite-queue
 install -d -o postgres -g postgres -m 755 "$OBUR_STATUS_DIR"
 chown postgres:postgres /data/backups
@@ -128,7 +133,7 @@ look_offsite() {
 }
 
 start_pg() {
-	install -d -o postgres -g postgres -m 700 "$(dirname "$PGDATA")"
+	gosu postgres mkdir -p -m 700 "$(dirname "$PGDATA")" || fatal "the database folder could not be made"
 	if [[ ! -s $PGDATA/PG_VERSION ]]; then
 		log "creating a new database"
 		gosu postgres initdb -D "$PGDATA" -U obur_admin --data-checksums --auth-local=peer \
