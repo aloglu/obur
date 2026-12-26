@@ -54,7 +54,13 @@ settings are the same. See `docs/design.md`, "The backup tool is TypeScript". 17
 - One difference on purpose: a check removes only this user's own old copies in `/tmp`.
 - `npm run check` now reads `scripts/` too. `label-eval.ts` and `voice-eval.ts` are left out: they have type errors, and
   `voice-eval.ts` still expects an older form of a weight. Correct them before the next measurement.
-- **Not tested:** a real R2 store; days of running (memory over time).
+- Memory: four containers whose timer looked every 0.2 or 0.02 seconds instead of every 10 minutes, for 9 minutes. It
+  reaches a limit and stays there (about 95 MB, and 200 MB at the fastest, 57 MB of each shared with others).
+- **Not tested:** a real R2 store; days of running at the normal speed.
+- The first full GitHub run failed in `cut-backed-up`, in `pg-upgrade.ts` and not in the backup tool: killed and started
+  again within two seconds, `pg_ctl` said too early that PostgreSQL had started (9 of 27 tries; 0 of 27 with the wait for
+  a real answer). The database was not harmed: obur opened with 18 and would have tried again. Corrected: all 15 cases
+  pass, and `cut-backed-up` passed 9 of 9 more times (before: failed 2 of 6).
 
 ### Root trusts only its own files (2026-12-26, unreleased)
 

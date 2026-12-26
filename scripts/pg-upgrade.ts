@@ -135,10 +135,24 @@ function start(major: number, folder: string, archive: boolean) {
 	const args = ['-D', folder, '-w', '-t', '3600', '-l', logFile, '-o', options, 'start'];
 	// Not through a pipe: the server would keep it open, and this would wait for it for ever.
 	const done = spawnSync(bin(major, 'pg_ctl'), args, { stdio: 'ignore', env });
-	if (done.status === 0) return;
+	if (done.status === 0 && answers(major, folder)) return;
 	if (existsSync(logFile))
 		console.log(readFileSync(logFile, 'utf8').split('\n').slice(-20).join('\n'));
 	throw new Error(`PostgreSQL ${major} did not start`);
+}
+
+/**
+ * Waits until PostgreSQL really answers. After a kill and a quick restart, pg_ctl can take the killed server's note
+ * ("ready", with the same process number, which containers often give again) for the new one's, and say too early that it
+ * started (2026-12-26: the upgrade then failed for nothing, until the next start). False when the server ended instead.
+ */
+function answers(major: number, folder: string): boolean {
+	const quiet = { stdio: 'ignore' } as const;
+	while (spawnSync('pg_isready', ['-q', '-h', '/var/run/postgresql'], quiet).status !== 0) {
+		if (spawnSync(bin(major, 'pg_ctl'), ['-D', folder, 'status'], quiet).status !== 0) return false;
+		Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200);
+	}
+	return true;
 }
 
 /** A clean stop: PostgreSQL writes everything to its files and archives its last changes. */
