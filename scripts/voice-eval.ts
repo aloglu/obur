@@ -23,11 +23,15 @@ const prompts = new Map(
 );
 const WEEKDAY = 5; // relative days resolve the same way for reference and transcript
 
-/** Numbers in a parse (amounts, kcal, kg, ml, days ago), in order. */
+/** Numbers in a parse (amounts, kcal, kg or lb, ml, days ago), in order. */
 const numbers = (p: ParseResult) => [
 	p.daysAgo,
 	...p.items.flatMap((i) =>
-		i.kind === 'food' || i.kind === 'water' ? [i.amount] : i.kind === 'weight' ? [i.kg] : [i.kcal]
+		i.kind === 'food' || i.kind === 'water'
+			? [i.amount]
+			: i.kind === 'weight'
+				? [i.value]
+				: [i.kcal]
 	)
 ];
 const fold = (s: string) =>
@@ -44,6 +48,21 @@ const comparable = (p: ParseResult) => ({
 	...p,
 	items: p.items.map((i) => ('text' in i ? { ...i, text: fold(i.text) } : i))
 });
+
+interface Result {
+	clip: string;
+	text: string;
+	lang: string;
+	conditions: string;
+	heard: string;
+	ms: number;
+	audioS?: number;
+	transcriptExact: boolean;
+	sameAsTyped: boolean;
+	numbersRight: boolean;
+	ref: ParseResult;
+	hyp: ParseResult;
+}
 
 const rows = readFileSync(tsv, 'utf8')
 	.split('\n')
@@ -66,7 +85,7 @@ function converted(clip: string): Buffer {
 	}
 }
 
-const results = [];
+const results: Result[] = [];
 for (const row of rows) {
 	const wavPath = path.join(rawDir, `${row.clip}.wav`);
 	const audio = existsSync(wavPath) ? readFileSync(wavPath) : converted(row.clip);
@@ -97,7 +116,7 @@ for (const row of rows) {
 writeFileSync(outPath, JSON.stringify(results, null, '\t'));
 
 const pct = (n: number, d: number) => `${n}/${d} (${Math.round((100 * n) / d)}%)`;
-const report = (label: string, rs: typeof results) => {
+const report = (label: string, rs: Result[]) => {
 	if (!rs.length) return;
 	const times = rs.map((r) => r.ms).sort((a, b) => a - b);
 	console.log(

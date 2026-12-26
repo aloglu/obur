@@ -52,8 +52,9 @@ settings are the same. See `docs/design.md`, "The backup tool is TypeScript". 17
 - Tried by hand: the tool killed during a restore check (a restore still waits for pgBackRest, and the next check removes
   the copy), the timer killed (it starts again), a damaged status file, and a store that does not answer.
 - One difference on purpose: a check removes only this user's own old copies in `/tmp`.
-- `npm run check` now reads `scripts/` too. `label-eval.ts` and `voice-eval.ts` are left out: they have type errors, and
-  `voice-eval.ts` still expects an older form of a weight. Correct them before the next measurement.
+- `npm run check` now reads `scripts/` too. It found that `voice-eval.ts` expected an older form of a weight: since
+  2026-11-22, "numbers right" counted a wrongly heard weight as right. Corrected; no recorded measurement used that
+  count after that day, and the stored results give the same numbers.
 - Memory: four containers whose timer looked every 0.2 or 0.02 seconds instead of every 10 minutes, for 9 minutes. It
   reaches a limit and stays there (about 95 MB, and 200 MB at the fastest, 57 MB of each shared with others).
 - **Not tested:** a real R2 store; days of running at the normal speed.

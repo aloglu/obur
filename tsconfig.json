@@ -12,5 +12,5 @@
 		"playwright.config.ts",
 		"drizzle.config.ts"
 	],
-	"exclude": ["src/service-worker.ts", "scripts/label-eval.ts", "scripts/voice-eval.ts"]
+	"exclude": ["src/service-worker.ts"]
 }

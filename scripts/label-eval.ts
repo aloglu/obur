@@ -3,6 +3,7 @@
 // Scores the first (per 100 g/ml) row of each label: field accuracy, wrong values (serious) and missing ones.
 import { readFileSync } from 'node:fs';
 import { parseLabel, type OcrLine } from '../src/lib/server/modules/label-parser/index.ts';
+import type { NutrientCode } from '../src/lib/shared/nutrients.ts';
 
 const [ocrPath, truthPath] = process.argv.slice(2);
 const show = process.argv.includes('--show');
@@ -15,7 +16,7 @@ const [head, ...rows] = readFileSync(truthPath, 'utf8')
 	.trim()
 	.split('\n')
 	.map((l) => l.split('\t'));
-const FIELDS: [string, string][] = [
+const FIELDS: [column: string, code: NutrientCode][] = [
 	['energy_kj', 'energy_kj'],
 	['energy_kcal', 'energy_kcal'],
 	['fat', 'fat'],
