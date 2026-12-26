@@ -41,7 +41,7 @@ Look at each one again shortly before the release, and write the date and the re
 | The month of daily use on 19.1 without a serious fault | The owner's rule for 1.0.0. | starts with the move |
 | Open questions: "Mix" asks each time; a phone notification for backup problems (not built) | Decide: build, or leave out on purpose. | open |
 
-### The backup script in TypeScript (2026-12-26, unreleased)
+### The backup script in TypeScript (2026-12-26, released in rc.15)
 
 `scripts/backup/` replaces the Bash in `deploy/obur/obur-backup`, which now only starts it. Commands, log lines, files and
 settings are the same. See `docs/design.md`, "The backup tool is TypeScript". 17 unit tests cover what the timer does when.
@@ -63,12 +63,12 @@ settings are the same. See `docs/design.md`, "The backup tool is TypeScript". 17
   a real answer). The database was not harmed: obur opened with 18 and would have tried again. Corrected: all 15 cases
   pass, and `cut-backed-up` passed 9 of 9 more times (before: failed 2 of 6).
 
-### Root trusts only its own files (2026-12-26, unreleased)
+### Root trusts only its own files (2026-12-26, released in rc.15)
 
 See `docs/design.md`, "What root trusts in the container". New image test `deploy/obur/privilege-test.sh`; it fails when any
 one of the six protections is removed (tried each). All other image tests pass.
 
-### PostgreSQL major upgrade (built 2026-12-26, unreleased)
+### PostgreSQL major upgrade (built 2026-12-26, released in rc.15)
 
 Design: `docs/design.md`, "PostgreSQL major upgrades". `scripts/pg-upgrade.ts` does the work; `env.sh`, `obur-init`,
 `obur`, `obur-backup` and `obur-restore` know more than one version. The image stays on 18 until 19.1:
@@ -89,7 +89,7 @@ Design: `docs/design.md`, "PostgreSQL major upgrades". `scripts/pg-upgrade.ts` d
 For step 6: change `PG_IMAGE` in `Dockerfile`, `compose.yaml` and the two services in the release workflow to 19.1, and
 the workflow's upgrade test to `obur:test`. Repeat the rehearsal with 19.1 before the owner's server moves.
 
-### "Type it" keeps what was chosen (2026-12-25, unreleased)
+### "Type it" keeps what was chosen (2026-12-25, released in rc.15)
 
 Owner report: a food picked and its unit were lost when another item was typed. Two causes, both fixed: a row was
 found again by its changed values instead of by what the text said, and a comma before a name without a number joined
@@ -105,7 +105,7 @@ Turkish pass on phone WebKit and desktop Chromium (51); type check and lint pass
 
 Still open there: "Mix" for "Miks" asks each time (below).
 
-### Restore page language and ShellCheck (2026-12-25, unreleased)
+### Restore page language and ShellCheck (2026-12-25, released in rc.15)
 
 - The "being restored" page was always English, text and `lang`, also for people who use Turkish: it is answered before
   the language is picked. It now picks it itself; `restore-again-test.sh` checks it.
@@ -114,7 +114,7 @@ Still open there: "Mix" for "Miks" asks each time (below).
   the web app's user cannot read the worker's settings could miss a match; corrected, and shown to find one.
 - Smoke and restore-again tests pass. The other image tests were not run for this.
 
-### Backup problem mark (2026-12-25, unreleased)
+### Backup problem mark (2026-12-25, released in rc.15)
 
 The owner chose from pictures: a warning on More's Server row and a dot on the More tab (`docs/ui.md`, "Members and
 Server"). The account data every page shares says whether there is a problem, for admins only. `backup-mark.e2e.ts` runs
@@ -134,6 +134,19 @@ browser tests for the mark, the shell, updates and accessibility pass. Not built
   changed, so the restore steps were not run again; the image tests of the previous step ran the same commands.
 
 **Next:** step 5, the automatic PostgreSQL upgrade: a plan first.
+
+## Release 1.0.0-rc.15 (2026-12-26, owner's go)
+
+Since rc.14: "Type it" keeps what was chosen; the restore page's language; the backup problem mark; the clearer public
+docs; the PostgreSQL major upgrade (not used yet: the image stays on 18); root trusts only its own files; the backup
+tool in TypeScript. No migration, setting or new command. The user numbers in the image changed (47100-47102).
+
+- Reviewed before the tag: every change since rc.14 (no fault found), and every command, setting and quoted log line of
+  the AI-agent guide against the code. Added there and in troubleshooting: the messages about a damaged secrets file.
+- `npm audit`: nothing in what ships. semver (lint tools only) updated; drizzle-kit's old esbuild stays, as decided.
+- Base images are the newest of their lines (PostgreSQL 18.7, Node 24.24.0).
+- Not in this release: PostgreSQL 19; "Mix" asks each time; a phone notification for backup problems. Not tested: the
+  new backup tool with a real R2 store, and for days.
 
 ## Tests on every push to main (2026-12-24, owner's go)
 

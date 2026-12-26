@@ -193,6 +193,9 @@ Read `docker compose logs obur` first; obur's own lines start with `obur:`. Then
   version after an update changed the database. Nothing was changed. Start the newer version again;
   restoring the backup from before the update loses later changes and is the person's decision
   (`updating.md`).
+- **"line … of data/secrets/obur.env is not a setting"** or **"data/secrets/obur.env has no …":**
+  the secrets file was changed or damaged. Don't print its contents and don't delete it. Ask the
+  person for their off-server copy and put it back, or let them correct the named line.
 - **"/data is not a mounted folder, so obur does not start":** the data folder mapping is missing or
   mistyped. Fix `OBUR_DATA_DIR` (or the volume) so it points at the person's data. Never set
   `OBUR_ALLOW_UNMOUNTED_DATA`: it is only for throwaway tests.

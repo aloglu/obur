@@ -17,6 +17,11 @@ everything would be lost with the container, or a new, empty installation would 
 real one. Map your data folder or volume to `/data` (check the path for typos) and start again. Only
 for a throwaway test, `OBUR_ALLOW_UNMOUNTED_DATA=1` starts it anyway, with a warning.
 
+**"line … of data/secrets/obur.env is not a setting" or "data/secrets/obur.env has no …", then it
+stops.** The secrets file in the data folder was changed or damaged. obur reads only lines like
+`NAME=value` there. Put your copy of the file back (see [Restoring](../restore.md)), or correct that
+line, and start again. Do not delete the file: people's own AI keys and devices' reminders need it.
+
 **"waiting: the database folder is empty but backups exist".** obur found backups but no database,
 so it waits for a restore instead of starting empty and losing your history: see
 [Restoring](../restore.md). If you really want a new, empty database, move the backups aside and set
